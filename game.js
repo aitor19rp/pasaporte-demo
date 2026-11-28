@@ -1,0 +1,198 @@
+import {RARITIES,BASE_ODDS,HOLO_CHANCE,PLACES,FINISHES,PACKS,QUESTIONS} from './data.js';
+export const STORAGE_KEY='pasaporte:collection:v2';
+export const CRAFT_COST=80;
+export const TRIVIA_MAX_LIVES=3;
+export const TRIVIA_LIFE_MS=30*60*1000;
+const triviaBaseCoins={easy:60,medium:72,hard:90};
+const SAVE_VERSION=5;
+export function cardKey(place,rarity,finish='normal'){return `${place}:${rarity}:${finish}`;}
+const placesByRarity=new Map(RARITIES.map(r=>[r.id,PLACES.filter(p=>p.rarity===r.id)]));
+export function parseCard(key){
+ if(typeof key!=='string')return null;
+ const [placeId,rarityId,finish,...rest]=key.split(':');
+ const place=PLACES.find(p=>p.id===placeId),rarity=RARITIES.find(r=>r.id===rarityId);
+ return place?.rarity===rarityId&&rarity&&!rest.length&&FINISHES.includes(finish)?{key,place,rarity,finish}:null;
+}
+export function initialState(){return {version:SAVE_VERSION,coins:500,miles:0,expeditionTickets:0,visits:{lastDay:null,streak:0,best:0,cycles:0},owned:{[cardKey('paris','common')]:1},welcomeUsed:false,lastChallenge:null,triviaLives:{count:TRIVIA_MAX_LIVES,nextAt:null},xp:0,packsOpened:0,pendingPack:null};}
+export function randomUnit(){const a=new Uint32Array(1);globalThis.crypto.getRandomValues(a);return a[0]/4294967296;}
+function sample(rng){const value=rng();if(!Number.isFinite(value)||value<0||value>=1)throw new RangeError('Random value outside [0,1)');return value;}
+export function drawRarity(weights,rng=randomUnit){
+ if(weights.length!==RARITIES.length||weights.some(n=>!Number.isInteger(n)||n<0)||weights.reduce((a,b)=>a+b,0)!==10000)throw new Error('Invalid rarity odds');
+ const n=sample(rng)*10000;let sum=0;
+ for(let i=0;i<weights.length;i++){sum+=weights[i];if(n<sum)return RARITIES[i].id;}
+ throw new Error('Invalid draw');
+}
+export function buyPack(state,packId,rng=randomUnit){
+ const pack=PACKS.find(p=>p.id===packId);
+ if(!pack)throw new Error('Este sobre no está disponible.');
+ if(state.pendingPack)throw new Error('Termina de abrir el sobre que tienes pendiente.');
+ if(pack.id==='welcome'&&state.welcomeUsed)throw new Error('Ya has recogido tu sobre de bienvenida.');
+ const useTicket=pack.id==='expedition'&&state.expeditionTickets>0;
+ if(!useTicket&&state.coins<pack.cost)throw new Error('Te faltan monedas. Puedes conseguir más con el reto.');
+ const next=structuredClone(state);if(useTicket)next.expeditionTickets--;else next.coins-=pack.cost;next.packsOpened++;
+ if(pack.id==='welcome')next.welcomeUsed=true;
+ const cards=[];
+ for(let slot=0;slot<3;slot++){
+  const rarity=drawRarity(slot===2?pack.lastOdds:BASE_ODDS,rng);
+  const candidates=placesByRarity.get(rarity);
+  const place=candidates[Math.floor(sample(rng)*candidates.length)].id;
+  const finish=sample(rng)<HOLO_CHANCE?'holo':'normal';
+  const key=cardKey(place,rarity,finish);const duplicate=Boolean(next.owned[key]);
+  next.owned[key]=(next.owned[key]||0)+1;
+  cards.push({key,duplicate,miles:0});
+ }
+ next.pendingPack={id:next.packsOpened,packId,payment:useTicket?'ticket':pack.cost?'coins':'welcome',cards,index:0,revealed:false,stage:'sealed'};
+ return next;
+}
+export function claimPack(state){const next=structuredClone(state);next.pendingPack=null;return next;}
+export function craftRare(state,placeId){
+ if(state.pendingPack)throw new Error('Termina de abrir tu sobre.');
+ const place=PLACES.find(p=>p.id===placeId);
+ if(!place)throw new Error('Lugar desconocido.');
+ if(place.rarity!=='rare')throw new Error('Solo puedes canjear millas por una carta Rara.');
+ const key=cardKey(placeId,'rare');
+ if(state.owned[key])throw new Error('Ya tienes esta edición Rara.');
+ if(state.miles<CRAFT_COST)throw new Error('Necesitas 80 millas para crear esta carta.');
+ const next=structuredClone(state);next.miles-=CRAFT_COST;next.owned[key]=1;return next;
+}
+export function dayInMadrid(now=new Date()){
+ const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Madrid',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(now);
+ const get=t=>parts.find(p=>p.type===t).value;return `${get('year')}-${get('month')}-${get('day')}`;
+}
+export function triviaLifeStatus(state,now=Date.now()){
+ const {count,nextAt}=state.triviaLives;
+ if(count===TRIVIA_MAX_LIVES||now<nextAt)return {count,nextAt};
+ const recovered=1+Math.floor((now-nextAt)/TRIVIA_LIFE_MS);
+ const remaining=Math.min(TRIVIA_MAX_LIVES,count+recovered);
+ return {count:remaining,nextAt:remaining===TRIVIA_MAX_LIVES?null:nextAt+recovered*TRIVIA_LIFE_MS};
+}
+export function startTrivia(state,now=Date.now(),rng=randomUnit){
+ if(state.pendingPack)throw new Error('Termina de abrir tu sobre.');
+ const lives=triviaLifeStatus(state,now);
+ if(!lives.count)throw new Error('Todavía no has recuperado una vida.');
+ const questions=[...QUESTIONS];
+ for(let i=questions.length-1;i>0;i--){
+  const j=Math.floor(sample(rng)*(i+1));
+  [questions[i],questions[j]]=[questions[j],questions[i]];
+ }
+ return {
+  state:{...state,triviaLives:{count:lives.count-1,nextAt:lives.nextAt??now+TRIVIA_LIFE_MS}},
+  questions,
+ };
+}
+export function triviaMultiplier(streak){
+ return (10+2*Math.min(5,Number(streak>=3)+Math.floor(streak/5)))/10;
+}
+export function awardTriviaAnswer(state,question,answer,streak){
+ if(answer!==question.correct)return {state,reward:0};
+ const reward=Math.round(triviaBaseCoins[question.difficulty]*triviaMultiplier(streak+1));
+ return {state:{...state,coins:state.coins+reward,xp:state.xp+10},reward};
+}
+export function finishChallenge(state,score,day=dayInMadrid()){
+ if(!Number.isInteger(score)||score<0||score>3)throw new Error('Puntuación no válida.');
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(day))throw new Error('Fecha no válida.');
+ if(state.lastChallenge===day)return {state:structuredClone(state),reward:0};
+ const next=structuredClone(state);const reward=50+25*score;
+ next.coins+=reward;next.xp+=score*10;next.lastChallenge=day;return {state:next,reward};
+}
+function migratedCardKey(key){
+ if(typeof key!=='string')return null;
+ const [placeId,oldRarity,finish,...rest]=key.split(':');
+ const place=PLACES.find(p=>p.id===placeId);
+ const validRarity=oldRarity==='mythic'||RARITIES.some(r=>r.id===oldRarity);
+ return place&&validRarity&&FINISHES.includes(finish)&&!rest.length?cardKey(place.id,place.rarity,finish):null;
+}
+export function restoreState(value){
+ if(!value||typeof value!=='object')return initialState();
+ const next=initialState();
+ const integer=(n,def=0)=>Number.isSafeInteger(n)&&n>=0?n:def;
+ next.coins=integer(value.coins,500);next.xp=integer(value.xp);
+ if(![2,3,4,SAVE_VERSION].includes(value.version)){
+  if(Array.isArray(value.owned))for(const place of PLACES)if(value.owned.includes(place.id))next.owned[cardKey(place.id,place.rarity)]=1;
+  return next;
+ }
+ next.miles=integer(value.version===2?value.dust:value.miles);
+ next.expeditionTickets=integer(value.expeditionTickets);next.welcomeUsed=Boolean(value.welcomeUsed);next.packsOpened=integer(value.packsOpened);
+ const lives=value.triviaLives;
+ if(lives&&Number.isInteger(lives.count)&&lives.count>=0&&lives.count<TRIVIA_MAX_LIVES&&Number.isSafeInteger(lives.nextAt)&&lives.nextAt>0){
+  next.triviaLives={count:lives.count,nextAt:lives.nextAt};
+ }
+ next.lastChallenge=typeof value.lastChallenge==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(value.lastChallenge)?value.lastChallenge:null;
+ const canonicalKey=value.version===SAVE_VERSION?key=>parseCard(key)?.key:migratedCardKey;
+ if(value.owned&&typeof value.owned==='object'&&!Array.isArray(value.owned)){
+  next.owned={};
+  for(const [key,count] of Object.entries(value.owned)){
+   const edition=canonicalKey(key);
+   if(!edition||!count)continue;
+   const copies=value.version===2?1:Math.max(1,integer(count,1));
+   next.owned[edition]=Math.min(Number.MAX_SAFE_INTEGER,(next.owned[edition]||0)+copies);
+  }
+ }
+ const visits=value.visits;
+ if(value.version>=3&&visits&&validDay(visits.lastDay)&&integer(visits.streak)>0){
+  const streak=integer(visits.streak);next.visits={lastDay:visits.lastDay,streak,best:Math.max(streak,integer(visits.best)),cycles:integer(visits.cycles)};
+ }
+ const p=value.pendingPack;
+ if(p&&PACKS.some(x=>x.id===p.packId)&&Array.isArray(p.cards)&&p.cards.length===3&&p.cards.every(c=>c&&canonicalKey(c.key))){
+  next.pendingPack={id:integer(p.id),packId:p.packId,payment:['ticket','coins','welcome'].includes(p.payment)?p.payment:p.packId==='welcome'?'welcome':'coins',cards:p.cards.map(c=>({key:canonicalKey(c.key),duplicate:Boolean(c.duplicate),miles:integer(value.version===2?c.dust:c.miles)})),index:Math.min(2,integer(p.index)),revealed:Boolean(p.revealed),stage:['sealed','cards','summary'].includes(p.stage)?p.stage:'sealed'};
+  for(const c of next.pendingPack.cards)next.owned[c.key]=Math.max(1,next.owned[c.key]||0);
+  if(value.version===3||value.version===4){
+   // These saves already counted the new draws in the inventory. Rebuild the
+   // duplicate labels after merging editions while leaving the awards intact.
+   const beforePack={...next.owned};
+   const inventoryCards=next.pendingPack.cards.filter(c=>!c.miles);
+   for(const c of inventoryCards)beforePack[c.key]--;
+   for(const c of inventoryCards){
+    c.duplicate=beforePack[c.key]>0;
+    beforePack[c.key]++;
+   }
+  }
+ }
+ return next;
+}
+
+// Pasaporte's schedule is configurable; original app reward amounts are server data.
+export const VISIT_CYCLE=30;
+export function validDay(day){
+ if(typeof day!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(day))return false;
+ const stamp=Date.parse(day+'T00:00:00Z');return Number.isFinite(stamp)&&new Date(stamp).toISOString().slice(0,10)===day;
+}
+function dayIndex(day){if(!validDay(day))throw new Error('Fecha no válida.');return Date.parse(day+'T00:00:00Z')/86400000;}
+export function visitReward(day){
+ if(!Number.isInteger(day)||day<1||day>VISIT_CYCLE)throw new Error('Día de recompensa no válido.');
+ return {day,coins:25+([7,14,21].includes(day)?50:0),miles:day===30?100:0,tickets:day===30?1:0};
+}
+export function visitStatus(state,day=dayInMadrid()){
+ const today=dayIndex(day),v=state.visits;
+ const gap=v.lastDay?today-dayIndex(v.lastDay):Infinity;
+ const canClaim=gap>0;
+ const streak=gap<=1?v.streak:0;
+ const nextStreak=canClaim?streak+1:streak;
+ const cycleDay=nextStreak>0?(nextStreak-1)%VISIT_CYCLE+1:1;
+ return {canClaim,streak,cycleDay,reward:visitReward(cycleDay),restarted:Number.isFinite(gap)&&gap>1};
+}
+export function recordVisit(state,day=dayInMadrid()){
+ const status=visitStatus(state,day);
+ if(!status.canClaim)return {state:structuredClone(state),reward:null};
+ const next=structuredClone(state),reward=status.reward,streak=status.streak+1;
+ next.coins+=reward.coins;next.miles+=reward.miles;next.expeditionTickets+=reward.tickets;
+ next.visits={lastDay:day,streak,best:Math.max(next.visits.best,streak),cycles:next.visits.cycles+(reward.day===30?1:0)};
+ return {state:next,reward};
+}
+export function duplicateExchangePreview(state){
+ const items=[];
+ for(const [key,count] of Object.entries(state.owned)){
+  const c=parseCard(key);if(!c||count<=1)continue;
+  const copies=count-1,miles=copies*c.rarity.miles*(c.finish==='holo'?2:1);
+  items.push({key,copies,miles});
+ }
+ return {items,copies:items.reduce((sum,i)=>sum+i.copies,0),miles:items.reduce((sum,i)=>sum+i.miles,0)};
+}
+export function exchangeDuplicates(state){
+ if(state.pendingPack)throw new Error('Termina de abrir tu sobre.');
+ const preview=duplicateExchangePreview(state);
+ if(!preview.copies)throw new Error('Todavía no tienes copias repetidas para canjear.');
+ const next=structuredClone(state);
+ for(const item of preview.items)next.owned[item.key]=1;
+ next.miles+=preview.miles;return {state:next,preview};
+}

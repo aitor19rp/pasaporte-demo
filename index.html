@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#14665c">
+  <meta name="description" content="Descubre lugares con trivia, abre sobres ilustrados y completa tu colección de postales del mundo.">
+  <meta name="color-scheme" content="light dark">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Pasaporte">
+  <title>Pasaporte · El mundo, carta a carta</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="responsive.css">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" href="assets/app-icon-192.png">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <script src="assets/lucide.min.js" defer></script>
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+ <div id="pasaporte-preview">
+  <div class="pp-app" aria-label="Pasaporte, juego de trivia y cartas de lugares">
+   <header class="pp-header">
+    <button type="button" class="pp-brand pp-brand-button" data-action="home" aria-label="Pasaporte, inicio"><span class="pp-mark"><i data-lucide="compass" aria-hidden="true"></i></span><span>pasaporte<span class="pp-brand-dot">.</span></span></button>
+    <div class="pp-balances"><span class="pp-wallet" role="group" aria-label="500 monedas"><i data-lucide="coins" aria-hidden="true"></i><span id="pp-coins">500</span></span><span class="pp-miles" role="group" aria-label="0 millas"><i data-lucide="plane" aria-hidden="true"></i><span id="pp-miles">0</span></span></div>
+   </header>
+   <main id="pp-main"></main>
+   <nav class="pp-nav" aria-label="Navegación principal">
+    <button type="button" data-tab="explorar" class="pp-navitem" aria-current="page"><i data-lucide="compass" aria-hidden="true"></i><span>Explorar</span></button>
+    <button type="button" data-tab="coleccion" class="pp-navitem"><i data-lucide="layers" aria-hidden="true"></i><span>Mi pasaporte</span></button>
+    <button type="button" data-tab="sobres" class="pp-navitem"><i data-lucide="package" aria-hidden="true"></i><span>Sobres</span></button>
+   </nav>
+   <footer class="pp-prototype">Prototipo · monedas de prueba · progreso en este navegador</footer>
+  </div>
+  <div id="pp-announcer" class="pp-sr" role="status" aria-live="polite"></div>
+  <dialog id="pp-modal" class="pp-modal" aria-label="Información de la colección"></dialog>
+ </div>
+ <noscript>Activa JavaScript para jugar a Pasaporte.</noscript>
+</body>
+</html>
