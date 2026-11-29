@@ -134,7 +134,7 @@ function render(){
  const coins=document.getElementById('pp-coins'),miles=document.getElementById('pp-miles');
  coins.textContent=formatBalance(state.coins);coins.parentElement.setAttribute('aria-label',`${exactBalance(state.coins)} monedas`);
  miles.textContent=formatBalance(state.miles);miles.parentElement.setAttribute('aria-label',`${exactBalance(state.miles)} millas`);
- root.dataset.view=state.pendingPack?'opening':round?'quiz':route;
+ root.dataset.view=state.pendingPack?'opening':round?(round.finished?'result':'quiz'):route;
  root.querySelectorAll('[data-tab]').forEach(b=>{if(b.dataset.tab===route)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');b.disabled=Boolean(state.pendingPack);});
  root.querySelector('.pp-brand-button').disabled=Boolean(state.pendingPack);
  main.innerHTML=state.pendingPack?opening():round?quiz():route==='sobres'?packs():route==='coleccion'?collection():home();icons();
