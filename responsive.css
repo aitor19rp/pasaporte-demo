@@ -222,3 +222,18 @@ body{min-height:100vh;min-height:100svh}
 #pasaporte-preview .pp-comparison-grid figcaption{display:grid;gap:5px;padding:10px;overflow-wrap:anywhere}
 #pasaporte-preview .pp-comparison-grid strong{font:700 clamp(14px,4vw,21px)/1.2 Georgia,serif}
 #pasaporte-preview .pp-comparison-grid span{font-size:12px;line-height:1.4;color:#e9cfaa}
+
+@media(max-width:899px){
+ #pasaporte-preview[data-view='quiz']{--pp-header-height:56px}
+ #pasaporte-preview[data-view='quiz'] .pp-header{padding-block:calc(5px + env(safe-area-inset-top,0px)) 5px}
+ #pasaporte-preview[data-view='quiz'] #pp-main{padding-block:8px 20px}
+ #pasaporte-preview .pp-quiz-top{margin-bottom:8px}
+ #pasaporte-preview .pp-question-photo{height:clamp(104px,30vw,160px);height:clamp(104px,18svh,160px)}
+ #pasaporte-preview .pp-question{margin:10px 0;font-size:clamp(23px,5.8vw,28px);line-height:1.2}
+ #pasaporte-preview .pp-quiz-layout .pp-answers{gap:6px}
+ #pasaporte-preview .pp-answer{min-height:44px;padding:7px 10px;gap:8px;line-height:1.35}
+ #pasaporte-preview .pp-answer-letter{width:24px;height:24px}
+ #pasaporte-preview .pp-comparison{margin-bottom:10px}
+ #pasaporte-preview .pp-comparison-grid img{max-height:clamp(88px,15svh,140px)}
+ #pasaporte-preview .pp-comparison-grid figcaption{padding:7px;gap:3px}
+}
