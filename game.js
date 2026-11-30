@@ -1,10 +1,10 @@
-import {RARITIES,BASE_ODDS,HOLO_CHANCE,PLACES,FINISHES,PACKS,QUESTIONS} from './data.js';
+import {RARITIES,BASE_ODDS,HOLO_CHANCE,PLACES,FINISHES,PACKS,QUESTIONS} from './data.js?v=6';
 export const STORAGE_KEY='pasaporte:collection:v2';
 export const CRAFT_COST=80;
 export const TRIVIA_MAX_LIVES=3;
 export const TRIVIA_LIFE_MS=30*60*1000;
 const triviaBaseCoins={easy:60,medium:72,hard:90};
-const SAVE_VERSION=5;
+const SAVE_VERSION=6;
 export function cardKey(place,rarity,finish='normal'){return `${place}:${rarity}:${finish}`;}
 const placesByRarity=new Map(RARITIES.map(r=>[r.id,PLACES.filter(p=>p.rarity===r.id)]));
 export function parseCard(key){
@@ -107,7 +107,7 @@ export function restoreState(value){
  const next=initialState();
  const integer=(n,def=0)=>Number.isSafeInteger(n)&&n>=0?n:def;
  next.coins=integer(value.coins,500);next.xp=integer(value.xp);
- if(![2,3,4,SAVE_VERSION].includes(value.version)){
+ if(![2,3,4,5,SAVE_VERSION].includes(value.version)){
   if(Array.isArray(value.owned))for(const place of PLACES)if(value.owned.includes(place.id))next.owned[cardKey(place.id,place.rarity)]=1;
   return next;
  }

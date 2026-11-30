@@ -149,6 +149,8 @@ button,select,input{font:inherit}button{cursor:pointer}button:disabled{cursor:de
 #pasaporte-preview .pp-pack .pp-pack-label{font-size:9px;letter-spacing:1.7px;margin-top:7px}
 #pasaporte-preview .pp-pack .pp-pack-edition{font-size:10px;letter-spacing:1.8px;background:#f0d99b24;padding:7px 10px;border:1px solid #e3c68666;border-radius:4px;margin-top:14px}
 #pasaporte-preview .pp-pack>small{font-size:10px;letter-spacing:1.4px}
+#pasaporte-preview .pp-pack-crossing{background:linear-gradient(140deg,#71354a,#33213c);color:#ffd9c6}
+#pasaporte-preview .pp-pack-summit{background:linear-gradient(140deg,#31576b,#101f39);color:#e8f4dc}
 #pasaporte-preview .pp-pack-expedition{background:linear-gradient(140deg,#3e315b,#171f36);color:#f2d598}
 #pasaporte-preview .pp-pack-welcome{background:linear-gradient(140deg,#ae8050,#6d432e);color:#fff2cc}
 #pasaporte-preview .pp-tear-strip{position:absolute;top:13px;left:0;right:0;display:flex;justify-content:space-between;padding:8px 11px;font-size:8px;letter-spacing:1.4px;color:#f3e3b5;background:#e5c6851c;border-top:1px dashed #f3e3b599;border-bottom:1px dashed #f3e3b599;transform-origin:left}
@@ -184,6 +186,12 @@ button,select,input{font:inherit}button{cursor:pointer}button:disabled{cursor:de
  border:1px solid var(--atlas-trim);
  border-radius:inherit;
 }
+#pasaporte-preview .pp-travel-card[data-rarity=notable]{--atlas-trim:#90d9bd}
+#pasaporte-preview .pp-travel-card[data-rarity=notable]::after{border-width:2px}
+#pasaporte-preview .pp-travel-card[data-rarity=exceptional]{--atlas-trim:#ed9ca0;border-color:#80505b}
+#pasaporte-preview .pp-travel-card[data-rarity=exceptional]::after{border:3px double var(--atlas-trim)}
+#pasaporte-preview .pp-travel-card[data-rarity=summit]{--atlas-trim:#bceee9;border-color:#598f96;box-shadow:0 6px 18px #3a89894d}
+#pasaporte-preview .pp-travel-card[data-rarity=summit]::after{border:4px double var(--atlas-trim)}
 #pasaporte-preview .pp-travel-card[data-rarity=rare]{--atlas-trim:#b7d4ed}
 #pasaporte-preview .pp-travel-card[data-rarity=rare]::after{
  border:3px double var(--atlas-trim);
@@ -249,6 +257,9 @@ button,select,input{font:inherit}button{cursor:pointer}button:disabled{cursor:de
 #pasaporte-preview .pp-card-city{font-size:11px;margin:6px 7px 10px;color:var(--atlas-muted)}
 #pasaporte-preview .pp-card-bottom{display:flex;justify-content:space-between;align-items:center;gap:5px;margin:auto 7px 6px;border-top:1px solid #d8c8ae55;padding-top:8px}
 #pasaporte-preview .pp-edition{display:inline-flex;gap:4px;align-items:center;color:var(--pp-muted);font-size:11px;font-weight:700;white-space:nowrap}
+#pasaporte-preview .pp-edition[data-rarity=notable]{color:light-dark(#22644f,#94e1be)}
+#pasaporte-preview .pp-edition[data-rarity=exceptional]{color:light-dark(#9e4050,#f6aab0)}
+#pasaporte-preview .pp-edition[data-rarity=summit]{color:light-dark(#2b6471,#b7eee8)}
 #pasaporte-preview .pp-edition[data-rarity=rare]{color:light-dark(#216399,#8cc6f5)}
 #pasaporte-preview .pp-edition[data-rarity=epic]{color:light-dark(#754199,#d2a4f3)}
 #pasaporte-preview .pp-edition[data-rarity=legendary]{color:light-dark(#86600f,#e3be69)}

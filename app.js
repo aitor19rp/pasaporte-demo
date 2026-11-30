@@ -1,5 +1,5 @@
-import {PLACES,EDITION_COUNT,RARITIES,PACKS,BASE_ODDS,HOLO_CHANCE} from './data.js';
-import {STORAGE_KEY,CRAFT_COST,initialState,restoreState,parseCard,cardKey,buyPack,claimPack,craftRare,dayInMadrid,triviaLifeStatus,startTrivia,triviaMultiplier,awardTriviaAnswer,finishChallenge,recordVisit,visitReward,duplicateExchangePreview,exchangeDuplicates} from './game.js';
+import {PLACES,EDITION_COUNT,RARITIES,PACKS,BASE_ODDS,HOLO_CHANCE} from './data.js?v=6';
+import {STORAGE_KEY,CRAFT_COST,initialState,restoreState,parseCard,cardKey,buyPack,claimPack,craftRare,dayInMadrid,triviaLifeStatus,startTrivia,triviaMultiplier,awardTriviaAnswer,finishChallenge,recordVisit,visitReward,duplicateExchangePreview,exchangeDuplicates} from './game.js?v=6';
 import {dailyComparisons} from './comparisons.js';
 import {formatBalance,exactBalance} from './ui.js';
 
@@ -33,7 +33,7 @@ function rarityBadge(r){return `<span class="pp-edition" data-rarity="${r.id}"><
 function travelCard(key,{small=false,sample=false}={}){
  const c=parseCard(key);if(!c)return '';const {place:p,rarity:r,finish}=c;
  return `<article class="pp-travel-card ${small?'pp-small-card':''} ${finish==='holo'?'pp-holo':''}" data-rarity="${r.id}">
-  ${r.id==='legendary'?'<span class="pp-atlas-compass" aria-hidden="true">'+icon('compass')+'</span>':''}
+  ${r.rank>=5?'<span class="pp-atlas-compass" aria-hidden="true">'+icon('compass')+'</span>':''}
   <div class="pp-card-art"><img src="${p.art}" alt="Ilustración de ${p.name}" loading="${small?'lazy':'eager'}">${finish==='holo'?'<span class="pp-holo-label">HOLOGRÁFICA</span>':''}</div>
   <div class="pp-card-type"><span>ICONOS DEL MUNDO</span><span>${p.number}</span></div>
   <div class="pp-card-name">${p.name}</div><div class="pp-card-city">${p.city} · ${p.country}</div>
@@ -74,7 +74,7 @@ function home(){
 }
 function packs(){
  const p=PACKS.find(p=>p.id===packChoice);const used=p.id==='welcome'&&state.welcomeUsed;const ticket=p.id==='expedition'&&state.expeditionTickets>0;const canBuy=!used&&(ticket||state.coins>=p.cost);
- return `<p class="pp-kicker">La mejor parte empieza aquí</p><h1>Rompe el sello.<br>Descubre el mundo.</h1><div class="pp-shop-layout"><div class="pp-pack-options" role="group" aria-label="Elegir sobre">${PACKS.map(p=>`<button type="button" data-pack="${p.id}" aria-pressed="${p.id===packChoice}">${p.id==='welcome'?'Bienvenida':p.id==='wander'?'Paseo':'Expedición'}<span>${p.id==='expedition'&&state.expeditionTickets?`${state.expeditionTickets} de regalo`:p.cost?`${p.cost} monedas`:state.welcomeUsed?'Recogido':'Gratis'}</span></button>`).join('')}</div>
+ return `<p class="pp-kicker">La mejor parte empieza aquí</p><h1>Rompe el sello.<br>Descubre el mundo.</h1><div class="pp-shop-layout"><div class="pp-pack-options" role="group" aria-label="Elegir sobre">${PACKS.map(p=>`<button type="button" data-pack="${p.id}" aria-pressed="${p.id===packChoice}">${p.shortName}<span>${p.id==='expedition'&&state.expeditionTickets?`${state.expeditionTickets} de regalo`:p.cost?`${p.cost} monedas`:state.welcomeUsed?'Recogido':'Gratis'}</span></button>`).join('')}</div>
  <div class="pp-pack-area pp-shop-art">${packArt(p)}</div><div class="pp-pack-bottom pp-shop-description"><h2>${p.name}</h2><p>${p.subtitle}<br><strong>${p.guarantee}</strong></p>
  <button type="button" class="pp-button pp-button-full" data-action="buy-pack" ${canBuy?'':'disabled'}>${used?'Ya recogido':ticket?'Abrir regalo · Gran expedición':p.cost?'Abrir sobre · '+icon('coins')+' '+p.cost:'Abrir sobre de bienvenida'}</button>
  <button type="button" class="pp-textbutton" data-action="odds" data-pack-id="${p.id}">Ver probabilidades y garantías ${icon('info')}</button>
@@ -95,7 +95,7 @@ function opening(){
  if(p.stage==='sealed')return `<div class="pp-opening"><p class="pp-kicker">Tu expedición está a punto de empezar</p><h1>Tres cartas.<br>Un mundo de posibilidades.</h1><div class="pp-pack-area pp-sealed-area">${packArt(pack,{opening:true})}</div><p class="pp-subtitle">${pack.guarantee}.</p>${button(tearing?'Abriendo…':'Romper el sello '+icon('scissors'),'tear-pack','pp-button-full',tearing?'disabled':'')}<p class="pp-hint">${p.payment==='ticket'?'Regalo de tu ruta de 30 días':pack.cost?'Sobre adquirido · '+pack.cost+' monedas':'Regalo de bienvenida'}</p></div>`;
  if(p.stage==='summary')return packSummary();
  const result=p.cards[p.index],c=parseCard(result.key);
- return `<div class="pp-opening"><p class="pp-kicker">${pack.name} · Carta ${p.index+1} de 3</p><h1>${p.revealed?c.rarity.rank>=3?'Un hallazgo extraordinario.':'Una nueva historia.':'¿Qué lugar te espera?'}</h1><button type="button" class="pp-flip ${p.revealed?'is-revealed':''} ${c.finish==='holo'?'has-holo':''}" data-action="reveal-card" data-rarity="${c.rarity.id}" ${p.revealed?'disabled':''} aria-label="${p.revealed?c.place.name+', '+c.rarity.name:'Revelar carta '+(p.index+1)}"><div class="pp-flip-inner"><div class="pp-card-back" aria-hidden="${p.revealed}"><span>PASAPORTE</span>${icon('compass')}<strong>El mundo,<br>carta a carta.</strong><span>TOCA PARA DESCUBRIR</span></div><div class="pp-card-front" aria-hidden="${!p.revealed}">${travelCard(result.key)}</div></div></button>
+ return `<div class="pp-opening"><p class="pp-kicker">${pack.name} · Carta ${p.index+1} de 3</p><h1>${p.revealed?c.rarity.rank>=5?'Un hallazgo extraordinario.':'Una nueva historia.':'¿Qué lugar te espera?'}</h1><button type="button" class="pp-flip ${p.revealed?'is-revealed':''} ${c.finish==='holo'?'has-holo':''}" data-action="reveal-card" data-rarity="${c.rarity.id}" ${p.revealed?'disabled':''} aria-label="${p.revealed?c.place.name+', '+c.rarity.name:'Revelar carta '+(p.index+1)}"><div class="pp-flip-inner"><div class="pp-card-back" aria-hidden="${p.revealed}"><span>PASAPORTE</span>${icon('compass')}<strong>El mundo,<br>carta a carta.</strong><span>TOCA PARA DESCUBRIR</span></div><div class="pp-card-front" aria-hidden="${!p.revealed}">${travelCard(result.key)}</div></div></button>
  <div id="pp-reveal-controls">${revealControls(result,p)}</div></div>`;
 }
 function revealControls(result,p){
@@ -200,7 +200,7 @@ root.addEventListener('click',e=>{
    case 'buy-pack':state=buyPack(state,packChoice);round=null;persist();render();resetScroll();announce('Sobre adquirido. Tres cartas listas para descubrir.');break;
    case 'tear-pack':if(tearing)return;tearing=true;render();setTimeout(()=>{tearing=false;if(state.pendingPack){state.pendingPack.stage='cards';persist();render();resetScroll();announce('Sello abierto. Revela tu primera carta.');}},matchMedia('(prefers-reduced-motion: reduce)').matches?0:650);break;
    case 'reveal-card':{
-    const p=state.pendingPack;if(!p||p.stage!=='cards'||p.revealed)return;p.revealed=true;persist();const c=parseCard(p.cards[p.index].key);const flip=main.querySelector('.pp-flip');flip.classList.add('is-revealed');flip.disabled=true;flip.setAttribute('aria-label',`${c.place.name}, ${c.rarity.name}`);flip.querySelector('.pp-card-front').setAttribute('aria-hidden','false');flip.querySelector('.pp-card-back').setAttribute('aria-hidden','true');main.querySelector('h1').textContent=c.rarity.rank>=3?'Un hallazgo extraordinario.':'Una nueva historia.';document.getElementById('pp-reveal-controls').innerHTML=revealControls(p.cards[p.index],p);icons();main.querySelector('[data-action="next-card"]').focus({preventScroll:true});announce(`${c.rarity.name}: ${c.place.name}${c.finish==='holo'?', holográfica':''}.`);break;
+    const p=state.pendingPack;if(!p||p.stage!=='cards'||p.revealed)return;p.revealed=true;persist();const c=parseCard(p.cards[p.index].key);const flip=main.querySelector('.pp-flip');flip.classList.add('is-revealed');flip.disabled=true;flip.setAttribute('aria-label',`${c.place.name}, ${c.rarity.name}`);flip.querySelector('.pp-card-front').setAttribute('aria-hidden','false');flip.querySelector('.pp-card-back').setAttribute('aria-hidden','true');main.querySelector('h1').textContent=c.rarity.rank>=5?'Un hallazgo extraordinario.':'Una nueva historia.';document.getElementById('pp-reveal-controls').innerHTML=revealControls(p.cards[p.index],p);icons();main.querySelector('[data-action="next-card"]').focus({preventScroll:true});announce(`${c.rarity.name}: ${c.place.name}${c.finish==='holo'?', holográfica':''}.`);break;
    }
    case 'next-card':{const p=state.pendingPack;if(!p||!p.revealed||p.stage!=='cards')return;if(p.index<2){p.index++;p.revealed=false;}else p.stage='summary';persist();render();resetScroll();break;}
    case 'finish-pack':state=claimPack(state);route='coleccion';rarityFilter='all';onlyHolo=false;persist();render();resetScroll();break;
