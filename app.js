@@ -121,17 +121,20 @@ function quiz(){
   const missed=round.selected!==question.correct;
   return `<div class="pp-result"><div class="pp-result-icon">${icon('flag')}</div><h1 tabindex="-1">Fin de la partida</h1>${missed?`<p class="pp-subtitle">La respuesta correcta era <strong>${question.answers[question.correct]}</strong>.</p>`:''}<div class="pp-score">${round.score}</div><p class="pp-subtitle">Aciertos consecutivos</p><div class="pp-result-reward">${icon('coins')} +${round.reward} monedas</div>${triviaEntry('Volver a jugar')}${button('Volver a explorar','home','pp-button-secondary pp-button-full')}</div>`;
  }
- if(round.finished)return `<div class="pp-result"><div class="pp-result-icon">${icon('flag')}</div><p class="pp-kicker">Reto completado</p><h1>La curiosidad<br>te lleva lejos.</h1><div class="pp-score">${round.score}<span> / 3</span></div><p class="pp-subtitle">Respuestas correctas</p><div class="pp-result-reward">${icon('coins')} +${round.reward} monedas</div><p class="pp-fact">${round.reward?'Tu próxima expedición está un poco más cerca.':'Hoy ya recogiste la recompensa. Vuelve mañana para ganar más.'}</p>${button('Descubrir sobres '+icon('arrow-right'),'packs','pp-button-full')}${button('Volver a explorar','home','pp-button-secondary pp-button-full')}</div>`;
+ if(round.finished){
+  const question=round.questions[round.index];
+  if(round.selected!==question.correct)return `<div class="pp-result"><div class="pp-result-icon">${icon('flag')}</div><h1 tabindex="-1">Fin de la partida</h1><p class="pp-subtitle">La respuesta correcta era <strong>${question.answers[question.correct]}</strong>.</p><div class="pp-score">${round.score}<span> / 3</span></div><p class="pp-subtitle">Respuestas correctas</p>${button('Volver a jugar','compare-start','pp-button-full')}${button('Volver a explorar','home','pp-button-secondary pp-button-full')}</div>`;
+  return `<div class="pp-result"><div class="pp-result-icon">${icon('flag')}</div><p class="pp-kicker">Reto completado</p><h1>La curiosidad<br>te lleva lejos.</h1><div class="pp-score">${round.score}<span> / 3</span></div><p class="pp-subtitle">Respuestas correctas</p><div class="pp-result-reward">${icon('coins')} +${round.reward} monedas</div><p class="pp-fact">${round.reward?'Tu próxima expedición está un poco más cerca.':'Hoy ya recogiste la recompensa. Vuelve mañana para ganar más.'}</p>${button('Descubrir sobres '+icon('arrow-right'),'packs','pp-button-full')}${button('Volver a explorar','home','pp-button-secondary pp-button-full')}</div>`;
+ }
  const q=round.questions[round.index],answered=round.selected!==null;
  const isComparison=Boolean(q.base);
  const place=isComparison?null:PLACES.find(p=>p.id===q.place);
  const visual=place&&(place.photo||place.art);
- const correct=round.selected===q.correct;
  const last=round.index===round.questions.length-1;
  const difficulty={easy:'Fácil',medium:'Media',hard:'Difícil'}[q.difficulty];
  const progress=isTrivia?`${difficulty} · Racha ${round.score} · ×${String(triviaMultiplier(round.score)).replace('.',',')}`:`Pregunta ${round.index+1} de 3`;
- const feedback=correct?(isTrivia?`¡Correcto! +${round.answerReward} monedas`:'¡Correcto!'):(isTrivia?'La racha termina aquí.':'Una historia más que ya conoces.');
- const hint=isTrivia?'Gana monedas por cada acierto. Un fallo termina la partida.':'25 monedas por acierto y 50 por completar el reto. Recompensa una vez al día.';
+ const feedback=isTrivia?`¡Correcto! +${round.answerReward} monedas`:'¡Correcto!';
+ const hint=isTrivia?'Gana monedas por cada acierto. Un fallo termina la partida.':'Acierta las tres para ganar 125 monedas. Un fallo termina la partida. Premio una vez al día.';
  return `<div class="pp-quiz-layout ${isComparison?'pp-comparison-layout':''}"><div class="pp-quiz-top"><button type="button" class="pp-back" data-action="home">${icon('arrow-left')} Salir del reto</button><span>${progress}</span></div>${isComparison?comparison(q,answered):`<img class="pp-question-photo" src="${visual}" alt="${place.photo?'Lugar de la pregunta':'Ilustración del lugar de la pregunta'}">`}<div class="pp-quiz-body">${isComparison?'':`<h2 class="pp-question">${q.text}</h2>`}<div class="pp-answers">${q.answers.map((a,i)=>`<button type="button" class="pp-answer ${answered&&i===q.correct?'pp-answer-correct':''} ${answered&&i===round.selected&&i!==q.correct?'pp-answer-wrong':''}" data-answer="${i}" ${answered?'disabled':''}><span class="pp-answer-letter">${String.fromCharCode(65+i)}</span>${a}${answered&&i===q.correct?icon('check'):''}</button>`).join('')}</div>${answered?`<div class="pp-feedback" role="status"><strong>${feedback}</strong>${q.fact||''}${button(last?'Ver resultado':'Siguiente pregunta '+icon('arrow-right'),'quiz-next','pp-button-full')}</div>`:`<p class="pp-hint">${hint}</p>`}</div></div>`;
 }
 function render(){
@@ -177,7 +180,7 @@ root.addEventListener('click',e=>{
     state=result.state;round.answerReward=result.reward;round.reward+=result.reward;persist();
    }
    if(round.selected===question.correct)round.score++;
-   else if(round.mode==='trivia'){
+   else{
     round.finished=true;
     render();resetScroll();main.querySelector('h1').focus({preventScroll:true});return;
    }
