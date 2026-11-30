@@ -1,5 +1,5 @@
-import {PLACES,EDITION_COUNT,RARITIES,PACKS,BASE_ODDS,HOLO_CHANCE} from './data.js?v=6';
-import {STORAGE_KEY,CRAFT_COST,initialState,restoreState,parseCard,cardKey,buyPack,claimPack,craftRare,dayInMadrid,triviaLifeStatus,startTrivia,triviaMultiplier,awardTriviaAnswer,finishChallenge,recordVisit,visitReward,duplicateExchangePreview,exchangeDuplicates} from './game.js?v=6';
+import {PLACES,EDITION_COUNT,RARITIES,PACKS,BASE_ODDS,HOLO_CHANCE} from './data.js?v=7';
+import {STORAGE_KEY,CRAFT_COST,initialState,restoreState,parseCard,cardKey,buyPack,claimPack,craftRare,dayInMadrid,triviaLifeStatus,startTrivia,triviaMultiplier,awardTriviaAnswer,finishChallenge,recordVisit,visitReward,duplicateExchangePreview,exchangeDuplicates} from './game.js?v=7';
 import {dailyComparisons} from './comparisons.js';
 import {formatBalance,exactBalance} from './ui.js';
 
@@ -79,7 +79,7 @@ function packs(){
  <button type="button" class="pp-button pp-button-full" data-action="buy-pack" ${canBuy?'':'disabled'}>${used?'Ya recogido':ticket?'Abrir regalo · Gran expedición':p.cost?'Abrir sobre · '+icon('coins')+' '+p.cost:'Abrir sobre de bienvenida'}</button>
  <button type="button" class="pp-textbutton" data-action="odds" data-pack-id="${p.id}">Ver probabilidades y garantías ${icon('info')}</button>
  ${!canBuy&&!used?`<p class="pp-hint">Te faltan ${p.cost-state.coins} monedas.</p>${button('Jugar el reto','quiz-start','pp-button-secondary pp-button-full')}`:''}
- <p class="pp-hint">10 % de acabado holográfico por carta.<br>Guarda las repetidas y canjéalas por millas cuando quieras.</p></div></div>`;
+ <p class="pp-hint">${p.lastHoloChance===1?'Tercera carta holográfica. Las dos primeras tienen un 10 % cada una.':'10 % de acabado holográfico por carta.'}<br>Guarda las repetidas y canjéalas por millas cuando quieras.</p></div></div>`;
 }
 function collection(){
  const keys=knownKeys(),exchange=duplicateExchangePreview(state);const filtered=keys.map(parseCard).filter(c=>(rarityFilter==='all'||c.rarity.id===rarityFilter)&&(!onlyHolo||c.finish==='holo')).sort((a,b)=>b.rarity.rank-a.rarity.rank||a.place.number.localeCompare(b.place.number)||a.finish.localeCompare(b.finish));
@@ -151,8 +151,10 @@ function navigate(next){if(state.pendingPack)return;route=next;round=null;if(mod
 function openModal(title,content,trigger){focusReturn=trigger||document.activeElement;modal.innerHTML=`<div class="pp-modal-head"><h2>${title}</h2><button type="button" class="pp-modal-close" data-action="close-modal" aria-label="Cerrar">${icon('x')}</button></div>${content}`;if(!modal.open)modal.showModal();icons();}
 function oddsDialog(packId){
  const p=PACKS.find(p=>p.id===packId)||PACKS[1];
- const holoPerPack=Math.round(10000*(1-(1-HOLO_CHANCE)**3));
- openModal('Probabilidades · '+p.name,`<p class="pp-subtitle">Tres cartas por sobre. La garantía se aplica a la tercera carta.</p><table class="pp-odds"><thead><tr><th>Rareza</th><th>Cartas 1 y 2</th><th>Carta 3</th></tr></thead><tbody>${RARITIES.map((r,i)=>`<tr><td>${rarityBadge(r)}</td><td>${pct(BASE_ODDS[i])}</td><td>${pct(p.lastOdds[i])}</td></tr>`).join('')}</tbody></table><div class="pp-info-box"><strong>Holográfica: ${pct(HOLO_CHANCE*10000)} por carta</strong><p>En un sobre de tres cartas, tienes un ${pct(holoPerPack)} de probabilidad de sacar al menos una holográfica. El acabado se sortea por separado, independientemente de la rareza. Una vez sorteada la rareza, todos los lugares de esa rareza tienen la misma probabilidad.</p></div><p class="pp-hint">${p.guarantee}. La probabilidad no aumenta con los sobres anteriores. En esta demo todo se resuelve en tu navegador.</p>`);
+ const lastHoloChance=p.lastHoloChance??HOLO_CHANCE;
+ const holoPerPack=Math.round(10000*(1-(1-HOLO_CHANCE)**2*(1-lastHoloChance)));
+ const holoOdds=lastHoloChance===HOLO_CHANCE?'Holográfica: '+pct(HOLO_CHANCE*10000)+' por carta':'Holográfica: '+pct(HOLO_CHANCE*10000)+' en las dos primeras cartas y '+pct(lastHoloChance*10000)+' en la tercera';
+ openModal('Probabilidades · '+p.name,`<p class="pp-subtitle">Tres cartas por sobre. Si hay una garantía, se aplica a la tercera carta.</p><table class="pp-odds"><thead><tr><th>Rareza</th><th>Cartas 1 y 2</th><th>Carta 3</th></tr></thead><tbody>${RARITIES.map((r,i)=>`<tr><td>${rarityBadge(r)}</td><td>${pct(BASE_ODDS[i])}</td><td>${pct(p.lastOdds[i])}</td></tr>`).join('')}</tbody></table><div class="pp-info-box"><strong>${holoOdds}</strong><p>Probabilidad de conseguir al menos una holográfica en el sobre: ${pct(holoPerPack)}. El acabado se determina por separado, independientemente de la rareza. Una vez sorteada la rareza, todos los lugares de esa rareza tienen la misma probabilidad.</p></div><p class="pp-hint">${p.guarantee}. La probabilidad no aumenta con los sobres anteriores. En esta demo todo se resuelve en tu navegador.</p>`);
 }
 function raritiesDialog(){
  openModal('Rarezas de la colección',`<p class="pp-subtitle">Cada uno de los ${PLACES.length} lugares tiene una rareza fija y dos acabados. Hay ${EDITION_COUNT} ediciones para coleccionar.</p><div class="pp-rarity-guide">${RARITIES.map(r=>`<div>${rarityBadge(r)}<span>Canje por copia: ${r.miles} millas</span></div>`).join('')}</div><div class="pp-info-box"><strong>El brillo es una edición adicional</strong><p>Una holográfica tiene reflejos iridiscentes y aporta el doble de millas al canjear una copia repetida. El lugar y la ilustración se mantienen.</p></div><p class="pp-hint">Ilustraciones generadas con IA para este prototipo.</p>${button('Ver probabilidades del sobre clásico','odds','pp-button-full','data-pack-id="wander"')}`);

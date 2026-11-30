@@ -28,6 +28,7 @@ export const PACKS=[
  {id:'wander',shortName:'Paseo',name:'Paseo por el mundo',label:'SOBRE CLÁSICO',subtitle:'Tres pequeñas historias por descubrir.',cost:100,color:'wander',guarantee:'Tres cartas de cualquier rareza',lastOdds:BASE_ODDS},
  {id:'expedition',shortName:'Expedición',name:'Gran expedición',label:'SOBRE ESPECIAL',subtitle:'Para una colección con más brillo.',cost:250,color:'expedition',guarantee:'Una Rara o superior garantizada',lastOdds:RARE_SLOT_ODDS},
  {id:'crossing',shortName:'Travesía',name:'Travesía épica',label:'SOBRE ÉPICO',subtitle:'Destinos para una ruta fuera de lo común.',cost:450,color:'crossing',guarantee:'Una Épica o superior garantizada',lastOdds:EPIC_SLOT_ODDS},
+ {id:'aurora',shortName:'Aurora',name:'Ruta de las auroras',label:'SOBRE HOLOGRÁFICO',subtitle:'Una edición con brillo para tu pasaporte.',cost:600,color:'aurora',guarantee:'Una holográfica garantizada',lastOdds:BASE_ODDS,lastHoloChance:1},
  {id:'summit',shortName:'Cumbre',name:'Ruta a la cumbre',label:'SOBRE LEGENDARIO',subtitle:'Los destinos más difíciles de encontrar.',cost:750,color:'summit',guarantee:'Una Legendaria o superior garantizada',lastOdds:LEGENDARY_SLOT_ODDS}
 ];
 export const QUESTIONS=[

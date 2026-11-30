@@ -150,6 +150,7 @@ button,select,input{font:inherit}button{cursor:pointer}button:disabled{cursor:de
 #pasaporte-preview .pp-pack .pp-pack-edition{font-size:10px;letter-spacing:1.8px;background:#f0d99b24;padding:7px 10px;border:1px solid #e3c68666;border-radius:4px;margin-top:14px}
 #pasaporte-preview .pp-pack>small{font-size:10px;letter-spacing:1.4px}
 #pasaporte-preview .pp-pack-crossing{background:linear-gradient(140deg,#71354a,#33213c);color:#ffd9c6}
+#pasaporte-preview .pp-pack-aurora{background:linear-gradient(145deg,#294859,#214e4a 42%,#3f345f 75%,#1b243d);color:#e4ffec}
 #pasaporte-preview .pp-pack-summit{background:linear-gradient(140deg,#31576b,#101f39);color:#e8f4dc}
 #pasaporte-preview .pp-pack-expedition{background:linear-gradient(140deg,#3e315b,#171f36);color:#f2d598}
 #pasaporte-preview .pp-pack-welcome{background:linear-gradient(140deg,#ae8050,#6d432e);color:#fff2cc}

@@ -1,4 +1,4 @@
-import {RARITIES,BASE_ODDS,HOLO_CHANCE,PLACES,FINISHES,PACKS,QUESTIONS} from './data.js?v=6';
+import {RARITIES,BASE_ODDS,HOLO_CHANCE,PLACES,FINISHES,PACKS,QUESTIONS} from './data.js?v=7';
 export const STORAGE_KEY='pasaporte:collection:v2';
 export const CRAFT_COST=80;
 export const TRIVIA_MAX_LIVES=3;
@@ -36,7 +36,8 @@ export function buyPack(state,packId,rng=randomUnit){
   const rarity=drawRarity(slot===2?pack.lastOdds:BASE_ODDS,rng);
   const candidates=placesByRarity.get(rarity);
   const place=candidates[Math.floor(sample(rng)*candidates.length)].id;
-  const finish=sample(rng)<HOLO_CHANCE?'holo':'normal';
+  const holoChance=slot===2?(pack.lastHoloChance??HOLO_CHANCE):HOLO_CHANCE;
+  const finish=sample(rng)<holoChance?'holo':'normal';
   const key=cardKey(place,rarity,finish);const duplicate=Boolean(next.owned[key]);
   next.owned[key]=(next.owned[key]||0)+1;
   cards.push({key,duplicate,miles:0});
