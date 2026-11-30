@@ -1,7 +1,7 @@
 /* Web-first layout: edge-to-edge on phones, wider compositions on large screens. */
 html{min-width:320px;scroll-padding-top:88px}
 body{min-height:100vh;min-height:100svh}
-#pasaporte-preview{--pp-header-height:72px;--pp-nav-height:56px;padding:0;min-height:100vh;min-height:100svh}
+#pasaporte-preview{--pp-header-height:72px;--pp-nav-height:48px;padding:0;min-height:100vh;min-height:100svh}
 #pasaporte-preview *{min-width:0}
 #pasaporte-preview .pp-app{display:flex;flex-direction:column;width:100%;max-width:1120px;min-height:100vh;min-height:100svh;margin:0 auto;padding-bottom:calc(var(--pp-nav-height) + env(safe-area-inset-bottom,0px));overflow:visible;border:0;border-radius:0;box-shadow:none}
 #pasaporte-preview .pp-header{order:0;position:sticky;top:0;z-index:20;min-height:calc(var(--pp-header-height) + env(safe-area-inset-top,0px));padding:calc(14px + env(safe-area-inset-top,0px)) max(18px,env(safe-area-inset-right,0px)) 14px max(18px,env(safe-area-inset-left,0px));background:var(--pp-bg);border-bottom:1px solid var(--pp-line);gap:10px}
@@ -10,9 +10,9 @@ body{min-height:100vh;min-height:100svh}
 #pasaporte-preview .pp-balances{flex-shrink:0;gap:6px}
 #pasaporte-preview .pp-wallet,#pasaporte-preview .pp-miles{white-space:nowrap;font-size:12px;padding:8px;gap:5px}
 #pasaporte-preview #pp-main{order:1;flex:1;min-height:0;width:100%;padding:25px max(18px,env(safe-area-inset-right,0px)) 30px max(18px,env(safe-area-inset-left,0px));scroll-margin-top:88px}
-#pasaporte-preview .pp-nav{order:2;position:fixed;z-index:30;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:1120px;min-height:calc(var(--pp-nav-height) + env(safe-area-inset-bottom,0px));padding:5px max(14px,env(safe-area-inset-right,0px)) calc(5px + env(safe-area-inset-bottom,0px)) max(14px,env(safe-area-inset-left,0px));align-items:center;background:var(--pp-paper);box-shadow:0 -5px 22px #12372f0a}
-#pasaporte-preview .pp-navitem{min-height:44px;padding:3px 2px;font-size:12px;gap:3px}
-#pasaporte-preview .pp-navitem svg{width:18px;height:18px}
+#pasaporte-preview .pp-nav{order:2;position:fixed;z-index:30;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:1120px;min-height:calc(var(--pp-nav-height) + env(safe-area-inset-bottom,0px));padding:1px max(8px,env(safe-area-inset-right,0px)) calc(1px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px));align-items:center;background:var(--pp-paper);box-shadow:0 -5px 22px #12372f0a}
+#pasaporte-preview .pp-navitem{flex-direction:row;min-height:44px;padding:2px;font-size:12px;gap:4px}
+#pasaporte-preview .pp-navitem svg{flex-shrink:0;width:16px;height:16px}
 
 @media(max-width:899px){
  #pasaporte-preview[data-view='quiz']{--pp-nav-height:0px}
