@@ -1,7 +1,7 @@
-import {RARITIES,BASE_ODDS,HOLO_CHANCE,PLACES,FINISHES,PACKS,QUESTIONS} from './data.js?v=7';
+import {RARITIES,HOLO_CHANCE,PLACES,FINISHES,PACKS,QUESTIONS} from './data.js?v=8';
 export const STORAGE_KEY='pasaporte:collection:v2';
 export const CRAFT_COST=80;
-export const TRIVIA_MAX_LIVES=3;
+export const TRIVIA_MAX_LIVES=5;
 export const TRIVIA_LIFE_MS=30*60*1000;
 const triviaBaseCoins={easy:60,medium:72,hard:90};
 const SAVE_VERSION=6;
@@ -13,7 +13,7 @@ export function parseCard(key){
  const place=PLACES.find(p=>p.id===placeId),rarity=RARITIES.find(r=>r.id===rarityId);
  return place?.rarity===rarityId&&rarity&&!rest.length&&FINISHES.includes(finish)?{key,place,rarity,finish}:null;
 }
-export function initialState(){return {version:SAVE_VERSION,coins:500,miles:0,expeditionTickets:0,visits:{lastDay:null,streak:0,best:0,cycles:0},owned:{[cardKey('paris','common')]:1},welcomeUsed:false,lastChallenge:null,triviaLives:{count:TRIVIA_MAX_LIVES,nextAt:null},xp:0,packsOpened:0,pendingPack:null};}
+export function initialState(){return {version:SAVE_VERSION,coins:500,miles:0,expeditionTickets:0,visits:{lastDay:null,streak:0,best:0,cycles:0},owned:{[cardKey('paris','common')]:1},welcomeUsed:false,lastChallenge:null,triviaLives:{count:TRIVIA_MAX_LIVES,nextAt:null},gameBests:{trivia:0,comparison:0},xp:0,packsOpened:0,pendingPack:null};}
 export function randomUnit(){const a=new Uint32Array(1);globalThis.crypto.getRandomValues(a);return a[0]/4294967296;}
 function sample(rng){const value=rng();if(!Number.isFinite(value)||value<0||value>=1)throw new RangeError('Random value outside [0,1)');return value;}
 export function drawRarity(weights,rng=randomUnit){
@@ -31,17 +31,14 @@ export function buyPack(state,packId,rng=randomUnit){
  if(!useTicket&&state.coins<pack.cost)throw new Error('Te faltan monedas. Puedes conseguir más con el reto.');
  const next=structuredClone(state);if(useTicket)next.expeditionTickets--;else next.coins-=pack.cost;next.packsOpened++;
  if(pack.id==='welcome')next.welcomeUsed=true;
- const cards=[];
- for(let slot=0;slot<3;slot++){
-  const rarity=drawRarity(slot===2?pack.lastOdds:BASE_ODDS,rng);
-  const candidates=placesByRarity.get(rarity);
-  const place=candidates[Math.floor(sample(rng)*candidates.length)].id;
-  const holoChance=slot===2?(pack.lastHoloChance??HOLO_CHANCE):HOLO_CHANCE;
-  const finish=sample(rng)<holoChance?'holo':'normal';
-  const key=cardKey(place,rarity,finish);const duplicate=Boolean(next.owned[key]);
-  next.owned[key]=(next.owned[key]||0)+1;
-  cards.push({key,duplicate,miles:0});
- }
+ const rarity=drawRarity(pack.odds,rng);
+ const candidates=placesByRarity.get(rarity);
+ const place=candidates[Math.floor(sample(rng)*candidates.length)].id;
+ const finish=sample(rng)<(pack.holoChance??HOLO_CHANCE)?'holo':'normal';
+ const key=cardKey(place,rarity,finish);
+ const duplicate=Boolean(next.owned[key]);
+ next.owned[key]=(next.owned[key]||0)+1;
+ const cards=[{key,duplicate,miles:0}];
  next.pendingPack={id:next.packsOpened,packId,payment:useTicket?'ticket':pack.cost?'coins':'welcome',cards,index:0,revealed:false,stage:'sealed'};
  return next;
 }
@@ -62,27 +59,40 @@ export function dayInMadrid(now=new Date()){
 }
 export function triviaLifeStatus(state,now=Date.now()){
  const {count,nextAt}=state.triviaLives;
- if(count===TRIVIA_MAX_LIVES||now<nextAt)return {count,nextAt};
+ if(nextAt===null||count===TRIVIA_MAX_LIVES)return {count:TRIVIA_MAX_LIVES,nextAt:null};
+ if(now<nextAt)return {count,nextAt};
  const recovered=1+Math.floor((now-nextAt)/TRIVIA_LIFE_MS);
  const remaining=Math.min(TRIVIA_MAX_LIVES,count+recovered);
  return {count:remaining,nextAt:remaining===TRIVIA_MAX_LIVES?null:nextAt+recovered*TRIVIA_LIFE_MS};
 }
-export function startTrivia(state,now=Date.now(),rng=randomUnit){
+export function spendGameLife(state,now=Date.now()){
  if(state.pendingPack)throw new Error('Termina de abrir tu sobre.');
  const lives=triviaLifeStatus(state,now);
  if(!lives.count)throw new Error('Todavía no has recuperado una vida.');
- const questions=[...QUESTIONS];
- for(let i=questions.length-1;i>0;i--){
+ return {...state,triviaLives:{count:lives.count-1,nextAt:lives.nextAt??now+TRIVIA_LIFE_MS}};
+}
+function shuffled(items,rng){
+ const copy=[...items];
+ for(let i=copy.length-1;i>0;i--){
   const j=Math.floor(sample(rng)*(i+1));
-  [questions[i],questions[j]]=[questions[j],questions[i]];
+  [copy[i],copy[j]]=[copy[j],copy[i]];
  }
- return {
-  state:{...state,triviaLives:{count:lives.count-1,nextAt:lives.nextAt??now+TRIVIA_LIFE_MS}},
-  questions,
- };
+ return copy;
+}
+export function startTrivia(state,now=Date.now(),rng=randomUnit){
+ const next=spendGameLife(state,now);
+ const questions=shuffled(QUESTIONS,rng).map(question=>{
+  const order=shuffled(question.answers.map((_,index)=>index),rng);
+  return {...question,answers:order.map(index=>question.answers[index]),correct:order.indexOf(question.correct)};
+ });
+ return {state:next,questions};
 }
 export function triviaMultiplier(streak){
  return (10+2*Math.min(5,Number(streak>=3)+Math.floor(streak/5)))/10;
+}
+export function awardComparisonAnswer(state,correct,streak){
+ const reward=correct?Math.round(100*triviaMultiplier(streak+1)):0;
+ return {state:{...state,coins:state.coins+reward},reward};
 }
 export function awardTriviaAnswer(state,question,answer,streak){
  if(answer!==question.correct)return {state,reward:0};
@@ -107,6 +117,7 @@ export function restoreState(value){
  if(!value||typeof value!=='object')return initialState();
  const next=initialState();
  const integer=(n,def=0)=>Number.isSafeInteger(n)&&n>=0?n:def;
+ next.gameBests={trivia:integer(value.gameBests?.trivia),comparison:integer(value.gameBests?.comparison)};
  next.coins=integer(value.coins,500);next.xp=integer(value.xp);
  if(![2,3,4,5,SAVE_VERSION].includes(value.version)){
   if(Array.isArray(value.owned))for(const place of PLACES)if(value.owned.includes(place.id))next.owned[cardKey(place.id,place.rarity)]=1;
@@ -134,8 +145,8 @@ export function restoreState(value){
   const streak=integer(visits.streak);next.visits={lastDay:visits.lastDay,streak,best:Math.max(streak,integer(visits.best)),cycles:integer(visits.cycles)};
  }
  const p=value.pendingPack;
- if(p&&PACKS.some(x=>x.id===p.packId)&&Array.isArray(p.cards)&&p.cards.length===3&&p.cards.every(c=>c&&canonicalKey(c.key))){
-  next.pendingPack={id:integer(p.id),packId:p.packId,payment:['ticket','coins','welcome'].includes(p.payment)?p.payment:p.packId==='welcome'?'welcome':'coins',cards:p.cards.map(c=>({key:canonicalKey(c.key),duplicate:Boolean(c.duplicate),miles:integer(value.version===2?c.dust:c.miles)})),index:Math.min(2,integer(p.index)),revealed:Boolean(p.revealed),stage:['sealed','cards','summary'].includes(p.stage)?p.stage:'sealed'};
+ if(p&&PACKS.some(x=>x.id===p.packId)&&Array.isArray(p.cards)&&[1,3].includes(p.cards.length)&&p.cards.every(c=>c&&canonicalKey(c.key))){
+  next.pendingPack={id:integer(p.id),packId:p.packId,payment:['ticket','coins','welcome'].includes(p.payment)?p.payment:p.packId==='welcome'?'welcome':'coins',cards:p.cards.map(c=>({key:canonicalKey(c.key),duplicate:Boolean(c.duplicate),miles:integer(value.version===2?c.dust:c.miles)})),index:Math.min(p.cards.length-1,integer(p.index)),revealed:Boolean(p.revealed),stage:['sealed','cards','summary'].includes(p.stage)?p.stage:'sealed'};
   for(const c of next.pendingPack.cards)next.owned[c.key]=Math.max(1,next.owned[c.key]||0);
   if(value.version===3||value.version===4){
    // These saves already counted the new draws in the inventory. Rebuild the

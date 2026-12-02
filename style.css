@@ -48,7 +48,7 @@
 #pasaporte-preview .pp-reward-copy strong{font-size:12px;font-weight:700}
 #pasaporte-preview .pp-reward-copy p{font-size:11px;line-height:1.5;color:var(--pp-muted);margin-top:4px}
 #pasaporte-preview .pp-textbutton{border:0;background:transparent;color:var(--pp-ink);padding:10px 0;font-size:12px;font-weight:700;min-height:44px}
-#pasaporte-preview .pp-nav{display:grid;grid-template-columns:repeat(3,1fr);padding:12px 14px 17px;border-top:1px solid var(--pp-line);background:var(--pp-paper);gap:4px}
+#pasaporte-preview .pp-nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:12px 14px 17px;border-top:1px solid var(--pp-line);background:var(--pp-paper);gap:4px}
 #pasaporte-preview .pp-navitem{border:0;background:transparent;border-radius:11px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:9px 2px;color:var(--pp-muted);font-size:11px;min-height:49px;font-weight:600}
 #pasaporte-preview .pp-navitem svg{width:19px;height:19px}
 #pasaporte-preview .pp-navitem[aria-current="page"]{color:var(--pp-ink);background:var(--pp-soft)}
@@ -320,6 +320,7 @@ button,select,input{font:inherit}button{cursor:pointer}button:disabled{cursor:de
 #pasaporte-preview .pp-summary{padding-top:42px}
 #pasaporte-preview .pp-summary-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:30px 0 24px}
 #pasaporte-preview .pp-summary-grid{grid-auto-rows:1fr}
+#pasaporte-preview .pp-summary-grid:has(> :only-child){grid-template-columns:minmax(0,240px);justify-content:center}
 #pasaporte-preview .pp-summary-grid>div{display:flex;flex-direction:column}
 #pasaporte-preview .pp-summary-grid .pp-card-button{flex:1}
 #pasaporte-preview .pp-summary-grid .pp-travel-card{height:100%}
@@ -341,6 +342,7 @@ button,select,input{font:inherit}button{cursor:pointer}button:disabled{cursor:de
 #pasaporte-preview .pp-modal-close{display:flex;align-items:center;justify-content:center;flex-shrink:0;width:38px;height:38px;border-radius:50%;background:var(--pp-soft);color:var(--pp-ink);border:0}
 #pasaporte-preview .pp-modal-card{max-width:270px;margin:19px auto}
 #pasaporte-preview .pp-odds{border-collapse:collapse;width:100%;margin:21px 0;font-size:12px;font-variant-numeric:tabular-nums}
+#pasaporte-preview .pp-odds caption{text-align:left;font-weight:700;color:var(--pp-ink);padding-bottom:4px}
 #pasaporte-preview .pp-odds th{font-weight:500;color:var(--pp-muted);font-size:11px;line-height:1.6}
 #pasaporte-preview .pp-odds th,#pasaporte-preview .pp-odds td{padding:12px 3px;border-bottom:1px solid var(--pp-line);text-align:right}
 #pasaporte-preview .pp-odds th:first-child,#pasaporte-preview .pp-odds td:first-child{text-align:left}

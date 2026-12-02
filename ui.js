@@ -1,5 +1,69 @@
+import {RARITIES,HOLO_CHANCE} from './data.js?v=8';
+
+const percent=new Intl.NumberFormat('es-ES',{style:'percent',maximumFractionDigits:2});
+export const pct=points=>percent.format(points/10000);
+
+export function packOdds(pack){
+ const holo=pack.holoChance??HOLO_CHANCE;
+ return `<table class="pp-odds">
+ <caption>Probabilidades · 1 carta por sobre</caption>
+ <thead><tr><th scope="col">Rareza</th><th scope="col">Probabilidad</th></tr></thead>
+ <tbody>${RARITIES.map((rarity,index)=>`<tr><th scope="row">${rarity.name}</th><td>${pct(pack.odds[index])}</td></tr>`).join('')}</tbody>
+ </table><p class="pp-hint">Acabado holográfico: ${percent.format(holo)} · Normal: ${percent.format(1-holo)}. El acabado se sortea por separado.</p>`;
+}
+
 const exact=new Intl.NumberFormat('es-ES',{maximumFractionDigits:0});
 const compact=new Intl.NumberFormat('es-ES',{notation:'compact',maximumFractionDigits:1});
 function count(value){return Number.isFinite(value)?Math.max(0,Math.trunc(value)):0;}
 export function formatBalance(value){const n=count(value);return n<10000?exact.format(n):compact.format(n);}
 export function exactBalance(value){return exact.format(count(value));}
+
+export function lifeAvailability(count){
+ return count+' '+(count===1?'vida disponible':'vidas disponibles');
+}
+
+export function lifeRefill(nextAt,now=Date.now()){
+ if(!nextAt)return '';
+ const seconds=Math.max(0,Math.ceil((nextAt-now)/1000));
+ if(!seconds)return ' · Recuperando una vida…';
+ const minutes=Math.floor(seconds/60);
+ const remainder=String(seconds%60).padStart(2,'0');
+ return ' · Siguiente vida en '+minutes+':'+remainder;
+}
+
+export function gamesHub({lives,nextAt,bests,trivia,comparison}){
+ return `<p><span data-life-count>${lifeAvailability(lives)}</span><span data-life-refill>${lifeRefill(nextAt)}</span> · Cada partida cuesta una vida.</p><div class="pp-games-grid">
+ <article class="pp-drop-panel pp-game-card"><img src="assets/photo-paris.jpg" alt=""><div class="pp-game-card-body">
+ <h2>Trivia de viajes</h2><p>Récord personal: <strong>${bests?.trivia??0}</strong></p><p>Gana monedas por acierto y aumenta el multiplicador con tu racha. Un fallo acaba la partida.</p>${trivia}</div></article>
+ <article class="pp-drop-panel pp-game-card"><img src="assets/art-rio.jpg" alt=""><div class="pp-game-card-body">
+ <h2>Mayor o menor</h2><p>Récord personal: <strong>${bests?.comparison??0}</strong></p><p>Compara alturas y fechas, encadena aciertos y gana hasta 200 monedas por ronda. Un fallo acaba la partida.</p>${comparison}</div></article>
+ </div>`;
+}
+
+export const quizAutoAdvanceEnabled=()=>!matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+export function scheduleQuizAdvance(button,mode,missed=false){
+ if(!button||!quizAutoAdvanceEnabled())return;
+ setTimeout(()=>{
+  if(button.isConnected&&!button.disabled&&!document.hidden)button.click();
+ },missed?1600:mode==='comparison'?1000:1400);
+}
+
+export function gameScore(reward,score,multiplier){
+ return `<dl class="pp-game-score" aria-label="Marcador de la partida">
+ <div><dt>Monedas ganadas</dt><dd data-game-stat="coins">+${exactBalance(reward)}</dd></div>
+ <div><dt>Racha</dt><dd data-game-stat="streak">${exactBalance(score)}</dd></div>
+ <div><dt>Multiplicador</dt><dd>×${String(multiplier).replace('.',',')}</dd></div>
+ </dl>`;
+}
+
+export function gameResult({title='Fin de la partida',score,reward,best,detail='',actions}){
+ return `<section class="pp-result" aria-label="Resultado de la partida">
+ <div class="pp-result-icon"><i data-lucide="flag" width="18" height="18" aria-hidden="true"></i></div>
+ <h1 tabindex="-1">${title}</h1>
+ <div class="pp-score" data-game-result="score">${exactBalance(score)}</div>
+ <p class="pp-subtitle">Aciertos consecutivos · Récord personal ${exactBalance(best)}</p>
+ <div class="pp-result-reward" data-game-result="coins">+${exactBalance(reward)} monedas ganadas</div>
+ ${detail}${actions}
+ </section>`;
+}

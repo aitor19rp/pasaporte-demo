@@ -237,3 +237,61 @@ body{min-height:100vh;min-height:100svh}
  #pasaporte-preview .pp-comparison-grid img{max-height:clamp(88px,15svh,140px)}
  #pasaporte-preview .pp-comparison-grid figcaption{padding:7px;gap:3px}
 }
+
+#pasaporte-preview .pp-drop-panel{margin-top:24px;padding:18px;border:1px solid var(--pp-line);border-radius:16px;background:var(--pp-paper)}
+#pasaporte-preview .pp-drop-panel p{margin:8px 0;color:var(--pp-muted);font-size:13px;line-height:1.55}
+#pasaporte-preview .pp-drop-panel p:empty{display:none}
+#pasaporte-preview .pp-drop-panel .pp-button{margin-top:8px}
+#pasaporte-preview .pp-drop-panel h3{margin:15px 0 8px}
+#pasaporte-preview .pp-drop-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),180px));gap:12px}
+#pasaporte-preview .pp-drop-card{max-width:180px}
+
+#pasaporte-preview .pp-drop-trivia{margin-top:20px;padding-top:12px;border-top:1px solid var(--pp-line)}
+#pasaporte-preview .pp-drop-trivia h4{margin:8px 0;font-size:16px}
+#pasaporte-preview .pp-drop-trivia .pp-answers .pp-button{margin-top:0}
+
+#pasaporte-preview .pp-drop-account{margin-top:20px;padding-top:12px;border-top:1px solid var(--pp-line)}
+#pasaporte-preview .pp-drop-account-form label{display:grid;gap:4px;margin:10px 0;font-size:13px;font-weight:600}
+#pasaporte-preview .pp-drop-account-form input{width:100%;padding:8px 10px;border:1px solid var(--pp-line);border-radius:8px;background:var(--pp-bg);color:var(--pp-ink);font:inherit;font-size:16px}
+
+#pasaporte-preview .pp-drop-craft{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:8px;margin-bottom:12px}
+#pasaporte-preview .pp-drop-craft .pp-button{margin-top:0}
+
+#pasaporte-preview .pp-drop-daily{margin:12px 0;padding:12px;border:1px solid var(--pp-line);border-radius:11px}
+#pasaporte-preview .pp-drop-daily h3{margin:0}
+#pasaporte-preview .pp-drop-daily summary{cursor:pointer;padding:7px 0;color:var(--pp-ink)}
+
+#pasaporte-preview[data-view='quiz'] #pp-drop-preview[data-location='home'],
+#pasaporte-preview[data-view='result'] #pp-drop-preview[data-location='home']{max-width:640px;margin:auto}
+#pasaporte-preview[data-view='quiz'] #pp-drop-preview .pp-drop-trivia,
+#pasaporte-preview[data-view='result'] #pp-drop-preview .pp-drop-trivia{margin:0;padding:0;border:0}
+#pasaporte-preview .pp-drop-trivia .pp-question-photo{margin:0 0 10px}
+
+#pasaporte-preview .pp-account-flip-animate .pp-flip-inner{animation:pp-account-reveal .55s cubic-bezier(.2,.7,.2,1) both}
+@keyframes pp-account-reveal{from{transform:rotateY(0)}to{transform:rotateY(180deg)}}
+
+#pasaporte-preview .pp-numbered-card[data-rarity]{--atlas-trim:#dfd3fb;border-color:#8277aa;background:linear-gradient(#252c4e,#151d37)}
+#pasaporte-preview .pp-numbered-card .pp-card-art img{filter:brightness(.77) saturate(.78) hue-rotate(11deg)}
+#pasaporte-preview .pp-card-serial{margin:4px 4px 0;padding:5px 3px;border-top:1px solid #dcd1f378;color:#f0e2ff;text-align:center;font-size:11px;font-weight:700}
+
+#pasaporte-preview .pp-games-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px;margin-top:24px}
+#pasaporte-preview .pp-game-card{overflow:hidden;padding:0}
+#pasaporte-preview .pp-game-card img{display:block;width:100%;height:145px;object-fit:cover}
+#pasaporte-preview .pp-game-card-body{display:grid;align-content:start;gap:12px;padding:18px}
+#pasaporte-preview .pp-game-card-body h2,#pasaporte-preview .pp-game-card-body p{margin:0}
+@media(max-width:410px){
+ #pasaporte-preview .pp-navitem{font-size:11px;gap:3px}
+ #pasaporte-preview .pp-navitem svg{width:13px;height:13px}
+}
+
+#pasaporte-preview .pp-leaderboard{list-style:none;padding:0;margin:12px 0}
+#pasaporte-preview .pp-leaderboard li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--pp-line)}
+#pasaporte-preview .pp-leaderboard li span{overflow-wrap:anywhere}
+
+#pasaporte-preview .pp-game-rules{padding-inline-start:22px;margin:12px 0}
+#pasaporte-preview .pp-game-rules li{margin:8px 0;line-height:1.55}
+
+#pasaporte-preview .pp-quiz-top:has(.pp-game-score){flex-wrap:wrap}
+#pasaporte-preview .pp-game-score{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));flex-basis:100%;margin:0 0 8px;padding:8px 0;border-block:1px solid var(--pp-line);text-align:center}
+#pasaporte-preview .pp-game-score dt{font-size:11px;color:var(--pp-muted)}
+#pasaporte-preview .pp-game-score dd{margin:2px 0 0;color:var(--pp-ink);font-size:16px;font-weight:700;font-variant-numeric:tabular-nums}
