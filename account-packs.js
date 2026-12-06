@@ -1,7 +1,7 @@
 import {PACKS,PLACES,RARITIES,purchasedPack} from './data.js?v=35';
 import {cardKey,CRAFT_COST,parseCard,VISIT_CYCLE,visitReward} from './game.js?v=35';
 
-import {packCatalog,packDetail,packReel} from './ui.js?v=36';
+import {packCatalog,packDetail,packReel,packResultActions} from './ui.js?v=37';
 
 export function renderAccountPacks({state,selected,busy,renderCard,renderPack,animateReveal,landingReveal}){
  const pending=state.pendingPack;
@@ -23,11 +23,12 @@ export function renderAccountPacks({state,selected,busy,renderCard,renderPack,an
   if(landingReveal)return '<section class="pp-opening"><p class="pp-kicker">'+title+
    '</p><h2>Tu próximo destino</h2>'+packReel(pack,'drop-pack-land',reading)+'</section>';
   return '<section class="pp-opening pp-opening-result'+(animateReveal?' pp-reveal-arrival':'')+'" style="--reveal-tone:'+reading.rarity.color+
-   '"><p class="pp-kicker">'+title+'</p><h2>'+reading.place.name+'</h2>'+
+   '"><p class="pp-kicker">'+title+'</p>'+
    '<div class="pp-flip is-revealed" data-rarity="'+reading.rarity.id+'" data-finish="'+reading.finish+'"><div class="pp-flip-inner"><div class="pp-card-front">'+renderCard(current.key,false)+'</div></div></div>'+
-   '<p class="pp-reveal-note" role="status">'+reading.rarity.name+(reading.finish==='holo'?' · Holográfica':'')+
+   '<h2 tabindex="-1">'+reading.place.name+'</h2><p class="pp-reveal-note" role="status">'+reading.rarity.name+(reading.finish==='holo'?' · Holográfica':'')+
    (current.duplicate?' · Repetida':' · Nueva en tu pasaporte')+'</p>'+
-   button(pending.index+1<pending.cards.length?'Siguiente carta':pending.cards.length===1?'Ver mi carta':'Ver las tres cartas','next')+'</section>';
+   (pending.cards.length===1?packResultActions(pack,state,{account:true,busy}):
+    button(pending.index+1<pending.cards.length?'Siguiente carta':'Ver las tres cartas','next'))+'</section>';
 
  }
  const pack=PACKS.find(item=>item.id===selected);

@@ -1,6 +1,6 @@
 import {triviaMultiplier,comparisonMultiplier} from './game.js?v=35';
-import {gamesHub,gameLaunch,gameScore,gameResult,quizAutoAdvanceEnabled,scheduleQuizAdvance} from './ui.js?v=36';
-import {renderAccountCollection,renderAccountDaily,renderAccountPacks} from './account-packs.js?v=36';
+import {gamesHub,gameLaunch,gameScore,gameResult,quizAutoAdvanceEnabled,scheduleQuizAdvance} from './ui.js?v=37';
+import {renderAccountCollection,renderAccountDaily,renderAccountPacks} from './account-packs.js?v=37';
 
 const endpoint='./api/limited-drop';
 const operationKey='pasaporte:drop-operation';
@@ -404,7 +404,7 @@ export function createDropPanel({escape,renderCard,renderFallbackName,findPlace,
   if(busy||!preview?.packs)return;
   if(action==='land'){
    landingReveal=false;animateReveal=true;render();
-   document.querySelector('[data-action="drop-pack-next"]:enabled')?.focus({preventScroll:true});
+   document.querySelector('.pp-opening-result h2')?.focus({preventScroll:true});
    return;
   }
   if(action==='select'||action==='back'){
@@ -448,7 +448,11 @@ export function createDropPanel({escape,renderCard,renderFallbackName,findPlace,
     if(opening?.stage==='sealed')followup='tear';
     else if(opening?.stage==='cards'&&!opening.revealed)followup='reveal';
    }
-   if(response.ok&&action==='finish')selectedPack=choice==='repeat'&&!['aurora','welcome'].includes(pending.packId)?pending.packId:null;
+   if(response.ok&&action==='finish'&&!result.state?.pendingPack){
+    const samePack=['repeat','open'].includes(choice)&&!['aurora','welcome'].includes(pending.packId);
+    selectedPack=samePack?pending.packId:null;
+    if(samePack&&choice==='open')followup='buy';
+   }
    if(response.ok||response.status===409){
     if(storageKey){
      try{if(localStorage.getItem(storageKey)===operation)localStorage.removeItem(storageKey);}catch{}
@@ -467,6 +471,11 @@ export function createDropPanel({escape,renderCard,renderFallbackName,findPlace,
     const nextAction=action==='reveal'?(landingReveal?'land':'next'):action==='next'||action==='tear'?'reveal':null;
     const next=nextAction&&document.querySelector('[data-action="drop-pack-'+nextAction+'"]:enabled');
     if(next){window.scrollTo(0,0);next.focus({preventScroll:true});}
+    else if(action==='reveal')document.querySelector('.pp-opening-result h2')?.focus({preventScroll:true});
+    else if(action==='finish'&&choice==='catalog'&&!preview.packs.pendingPack){
+     window.scrollTo(0,0);
+     document.querySelector('[data-action="drop-pack-select"]')?.focus({preventScroll:true});
+    }
    }
   }
   if(followup)await accountPack(followup);

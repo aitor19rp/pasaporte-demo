@@ -45,13 +45,29 @@ export function packReel(pack,action,result){
  <span class="pp-reel-skip">Saltar animación</span><span class="pp-reel-manual">Ver carta</span></button></div>`;
 }
 
+export function packResultActions(pack,state,{account=false,busy=false}={}){
+ const available=PACKS.includes(pack)&&pack.id!=='welcome';
+ const gift=pack.id==='expedition'&&state.expeditionTickets>0;
+ const missing=available&&!gift?Math.max(0,pack.cost-state.coins):0;
+ const back=account?'drop-pack-finish':'pack-result-back';
+ const open=account?'drop-pack-finish':'pack-result-open';
+ return `<div class="pp-result-checkout">
+ ${available?`<p>Siguiente sobre <strong>${packPrice(pack,state)}</strong></p>`:''}
+ <div class="pp-result-checkout-actions">
+ <button type="button" class="pp-button pp-button-secondary" data-action="${back}" data-choice="catalog" aria-label="Volver a Sobres" ${busy?'disabled':''}><i data-lucide="arrow-left" aria-hidden="true"></i></button>
+ ${available?`<button type="button" class="pp-button pp-button-full" data-action="${open}" data-choice="open" ${busy||missing?'disabled':''}>${busy?'Abriendo…':gift?'Abrir regalo':'Abrir'}</button>`:''}
+ </div>
+ ${missing?`<p class="pp-hint">Te faltan ${exactBalance(missing)} monedas.</p>`:''}
+ </div>`;
+}
+
 export function packDetail(pack,state,account,busy=false){
  const used=pack.id==='welcome'&&state.welcomeUsed;
  const gift=pack.id==='expedition'&&state.expeditionTickets>0;
  const missing=used||gift?0:Math.max(0,pack.cost-state.coins);
  const back=account?'drop-pack-back':'pack-back';
  const buy=account?'drop-pack-buy':'buy-pack';
- const label=busy?'Abriendo…':used?'Ya recogido':gift?'Girar con regalo':'Girar';
+ const label=busy?'Abriendo…':used?'Ya recogido':gift?'Abrir regalo':'Abrir';
  return `<section class="pp-shop-description pp-pack-detail">
  <button type="button" class="pp-back pp-pack-back" data-action="${back}" ${busy?'disabled':''}><i data-lucide="arrow-left" aria-hidden="true"></i> Todos los sobres</button>
  <div class="pp-pack-detail-title" data-pack-tone="${pack.color}"><span class="pp-catalog-icon"><i data-lucide="mail" aria-hidden="true"></i></span>

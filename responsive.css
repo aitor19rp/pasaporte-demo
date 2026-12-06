@@ -370,3 +370,12 @@ body{min-height:100vh;min-height:100svh}
  #pasaporte-preview .pp-reel-window,#pasaporte-preview .pp-reel-skip{display:none}
  #pasaporte-preview .pp-reel-manual{display:inline}
 }
+
+#pasaporte-preview .pp-result-checkout{display:grid;gap:8px;max-width:380px;margin:12px auto 0}
+#pasaporte-preview .pp-result-checkout>p{font-size:13px;color:var(--pp-muted)}
+#pasaporte-preview .pp-result-checkout>p strong{color:var(--pp-gold);margin-inline-start:5px}
+#pasaporte-preview .pp-result-checkout-actions{display:grid;grid-template-columns:52px minmax(0,1fr);gap:8px}
+#pasaporte-preview .pp-result-checkout-actions button{min-height:48px}
+#pasaporte-preview .pp-result-checkout-actions button:only-child{grid-column:1/-1;justify-self:center;width:52px}
+
+#pasaporte-preview .pp-opening-result h1,#pasaporte-preview .pp-opening-result h2{margin-top:14px}
