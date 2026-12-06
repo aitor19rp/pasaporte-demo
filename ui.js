@@ -55,7 +55,7 @@ export function packResultActions(pack,state,{account=false,busy=false}={}){
  ${available?`<p>Siguiente sobre <strong>${packPrice(pack,state)}</strong></p>`:''}
  <div class="pp-result-checkout-actions">
  <button type="button" class="pp-button pp-button-secondary" data-action="${back}" data-choice="catalog" aria-label="Volver a Sobres" ${busy?'disabled':''}><i data-lucide="arrow-left" aria-hidden="true"></i></button>
- ${available?`<button type="button" class="pp-button pp-button-full" data-action="${open}" data-choice="open" ${busy||missing?'disabled':''}>${busy?'Abriendo…':gift?'Abrir regalo':'Abrir'}</button>`:''}
+ ${available?`<button type="button" class="pp-button pp-button-full" data-action="${open}" data-choice="open" ${busy||missing?'disabled':''}>${busy?'Abriendo…':'Abrir otro'}</button>`:''}
  </div>
  ${missing?`<p class="pp-hint">Te faltan ${exactBalance(missing)} monedas.</p>`:''}
  </div>`;
