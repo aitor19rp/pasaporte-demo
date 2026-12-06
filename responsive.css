@@ -288,8 +288,10 @@ body{min-height:100vh;min-height:100svh}
 #pasaporte-preview .pp-leaderboard li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--pp-line)}
 #pasaporte-preview .pp-leaderboard li span{overflow-wrap:anywhere}
 
-#pasaporte-preview .pp-game-rules{padding-inline-start:22px;margin:12px 0}
-#pasaporte-preview .pp-game-rules li{margin:8px 0;line-height:1.55}
+#pasaporte-preview .pp-game-intro{display:grid;gap:16px;line-height:1.55}
+#pasaporte-preview .pp-game-intro p{margin:0}
+#pasaporte-preview .pp-game-rules{display:grid;gap:10px;padding-inline-start:22px;margin:0}
+#pasaporte-preview .pp-game-intro-lives{padding:12px 14px;border-radius:12px;background:var(--pp-soft)}
 
 #pasaporte-preview .pp-quiz-top:has(.pp-game-score){flex-wrap:wrap}
 #pasaporte-preview .pp-game-score{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));flex-basis:100%;margin:0 0 8px;padding:8px 0;border-block:1px solid var(--pp-line);text-align:center}

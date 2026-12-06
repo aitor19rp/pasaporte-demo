@@ -1,4 +1,4 @@
-import {triviaMultiplier,comparisonMultiplier} from './game.js?v=25';
+import {triviaMultiplier,comparisonMultiplier} from './game.js?v=28';
 import {gamesHub,gameScore,gameResult,quizAutoAdvanceEnabled,scheduleQuizAdvance} from './ui.js?v=26';
 import {renderAccountCollection,renderAccountDaily,renderAccountPacks} from './account-packs.js?v=9';
 
@@ -36,8 +36,8 @@ export function createDropPanel({escape,renderCard,renderFallbackName,findPlace,
   return '<div class="pp-drop-card">'+renderCard(opening.cardKey)+'<p>Carta sin numerar</p></div>';
  }
 
- function action(label,name,{disabled=false,value}={}){
-  const style=name==='drop-trivia-answer'?'pp-answer':'pp-button pp-button-full';
+ function action(label,name,{disabled=false,value,secondary=false}={}){
+  const style=name==='drop-trivia-answer'?'pp-answer':'pp-button pp-button-full'+(secondary?' pp-button-secondary':'');
   return '<button type="button" class="'+style+'" data-action="'+name+'"'+
    (value===undefined?'':' data-choice="'+value+'"')+(disabled?' disabled':'')+'>'+label+'</button>';
  }
@@ -134,7 +134,7 @@ export function createDropPanel({escape,renderCard,renderFallbackName,findPlace,
    content=gameResult({title:legacyDaily&&!missed?'Reto completado':'Fin de la partida',score:round.score,
     reward:round.reward,best:bests?.[round.mode],detail,answerDetail,
     actions:action('Volver a jugar',start,{disabled:busy||!triviaLives.count})+
-     action('Volver a Juegos','drop-trivia-exit',{disabled:busy}),
+     action('Volver a Juegos','drop-trivia-exit',{disabled:busy,secondary:true}),
    });
   }else if(showFeedback){
    const success=legacyDaily?'Correcto':'+ '+round.feedback.reward+' monedas';

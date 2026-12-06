@@ -1,7 +1,7 @@
 import {RARITIES,HOLO_CHANCE,PLACES,FINISHES,PACKS,QUESTIONS} from './data.js?v=8';
 export const STORAGE_KEY='pasaporte:collection:v2';
 export const CRAFT_COST=80;
-export const TRIVIA_MAX_LIVES=5;
+export const TRIVIA_MAX_LIVES=15;
 export const TRIVIA_LIFE_MS=30*60*1000;
 const triviaBaseCoins={easy:60,medium:72,hard:90};
 const SAVE_VERSION=6;
@@ -81,7 +81,8 @@ function shuffled(items,rng){
 }
 export function startTrivia(state,now=Date.now(),rng=randomUnit){
  const next=spendGameLife(state,now);
- const questions=shuffled(QUESTIONS,rng).map(question=>{
+ const orderedQuestions=shuffled(QUESTIONS,rng).sort((a,b)=>triviaBaseCoins[a.difficulty]-triviaBaseCoins[b.difficulty]);
+ const questions=orderedQuestions.map(question=>{
   const order=shuffled(question.answers.map((_,index)=>index),rng);
   return {...question,answers:order.map(index=>question.answers[index]),correct:order.indexOf(question.correct)};
  });

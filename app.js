@@ -1,8 +1,8 @@
 import {PLACES,EDITION_COUNT,RARITIES,PACKS} from './data.js?v=8';
-import {STORAGE_KEY,CRAFT_COST,initialState,restoreState,parseCard,cardKey,buyPack,claimPack,craftRare,dayInMadrid,triviaLifeStatus,startTrivia,spendGameLife,triviaMultiplier,comparisonMultiplier,awardTriviaAnswer,awardComparisonAnswer,recordVisit,visitReward,duplicateExchangePreview,exchangeDuplicates} from './game.js?v=25';
+import {STORAGE_KEY,CRAFT_COST,initialState,restoreState,parseCard,cardKey,buyPack,claimPack,craftRare,dayInMadrid,triviaLifeStatus,startTrivia,spendGameLife,triviaMultiplier,comparisonMultiplier,awardTriviaAnswer,awardComparisonAnswer,recordVisit,visitReward,duplicateExchangePreview,exchangeDuplicates} from './game.js?v=28';
 import {nextComparison} from './comparisons.js?v=18';
 import {formatBalance,exactBalance,packOdds,pct,gamesHub,gameScore,gameResult,lifeAvailability,lifeRefill,quizAutoAdvanceEnabled,scheduleQuizAdvance} from './ui.js?v=26';
-import {createDropPanel} from './drop-preview.js?v=27';
+import {createDropPanel} from './drop-preview.js?v=28';
 
 const root=document.getElementById('pasaporte-preview');
 const main=document.getElementById('pp-main');
@@ -60,12 +60,6 @@ function dailyDialog(){
 function exchangeDialog(){
  const preview=duplicateExchangePreview(state);
  openModal('Canjea repetidas por millas',`<p class="pp-subtitle">Tienes ${preview.copies} copias adicionales. Conservas siempre una de cada edición.</p><div class="pp-exchange-list">${preview.items.map(item=>{const c=parseCard(item.key);return `<div><span><strong>${c.place.name}</strong><small>${c.rarity.name} · ${c.finish==='holo'?'holográfica':'normal'} · ${item.copies} ${item.copies===1?'copia':'copias'}</small></span><b>+${item.miles} millas</b></div>`;}).join('')}</div><div class="pp-info-box">Total del canje: <strong>${preview.miles} millas</strong></div>${preview.copies?button('Confirmar canje · '+preview.miles+' millas','exchange-confirm','pp-button-full'):''}<p class="pp-hint">Las copias canjeadas salen de tu inventario. Las millas te permiten elegir una carta Rara que te falte.</p>`);
-}
-function replayEntry(mode){
- const {count,nextAt}=triviaLifeStatus(state);
- const refill=nextAt?new Intl.DateTimeFormat('es-ES',{timeZone:'Europe/Madrid',hour:'2-digit',minute:'2-digit'}).format(nextAt):null;
- const status=`${count} ${count===1?'vida':'vidas'}${refill?` · Siguiente a las ${refill} (Madrid)`:''}`;
- return `<div class="pp-reward-row"><div class="pp-reward-icon">${icon('brain')}</div><div class="pp-reward-copy"><strong>${mode==='comparison'?'Mayor o menor':'Trivia de viajes'}</strong><p>${status}</p></div><button type="button" class="pp-textbutton" data-action="${mode==='comparison'?'compare-start':'quiz-start'}" ${count?'':'disabled'}>Volver a jugar ${icon('arrow-up-right')}</button></div>`;
 }
 function home(){
  const account=dropPanel.account();
@@ -135,8 +129,10 @@ function quiz(){
   const question=round.questions[round.index];
   const missed=round.selected!==question.correct;
   const answerDetail=missed?`<p class="pp-subtitle">La respuesta correcta era <strong>${question.answers[question.correct]}</strong>.</p>`+(!isTrivia?comparison(question,true):`<p>${question.fact}</p>`):'';
+  const lives=triviaLifeStatus(state);
+  const start=isTrivia?'quiz-start':'compare-start';
   return gameResult({score:round.score,reward:round.reward,best:state.gameBests[round.mode],answerDetail,
-   actions:replayEntry(round.mode)+button('Volver a Juegos','games','pp-button-secondary pp-button-full'),
+   actions:button('Volver a jugar',start,'pp-button-full','data-life-start'+(lives.count?'':' disabled'))+button('Volver a Juegos','games','pp-button-secondary pp-button-full'),
   });
  }
  const q=round.questions[round.index],answered=round.selected!==null;
@@ -195,10 +191,10 @@ function gameIntro(mode,trigger){
   'Mantén la racha para aumentar el multiplicador hasta ×2.',
  ];
  const start=account?(compare?'drop-compare-start':'drop-trivia-start'):(compare?'compare-start':'quiz-start');
- openModal(title,`<ul class="pp-game-rules">${rules.map(rule=>`<li>${rule}</li>`).join('')}</ul>
+ openModal(title,`<div class="pp-game-intro"><ul class="pp-game-rules">${rules.map(rule=>`<li>${rule}</li>`).join('')}</ul>
  <p>Un fallo termina la partida. Conservas las monedas de los aciertos.</p>
- <p><span data-life-count>${lifeAvailability(count)}</span><span data-life-refill>${lifeRefill(nextAt)}</span> · Empezar cuesta una vida.</p>
- ${button('Empezar partida',start,'pp-button-full','data-life-start'+(count?'':' disabled'))}`,trigger);
+ <p class="pp-game-intro-lives"><span data-life-count>${lifeAvailability(count)}</span><span data-life-refill>${lifeRefill(nextAt)}</span> · Empezar cuesta una vida.</p>
+ ${button('Empezar partida',start,'pp-button-full','data-life-start'+(count?'':' disabled'))}</div>`,trigger);
 }
 function oddsDialog(packId){
  const p=PACKS.find(p=>p.id===packId)||PACKS[1];
@@ -343,13 +339,14 @@ let lastLifeRefresh=0;
 function updateLifeClock(){
  if(document.hidden)return;
  const counters=root.querySelectorAll('[data-life-count]');
- if(!counters.length)return;
+ const starts=root.querySelectorAll('[data-life-start]');
+ if(!counters.length&&!starts.length)return;
  const account=dropPanel.account();
  const now=Date.now();
  const lives=account?.triviaLives??triviaLifeStatus(state,now);
  for(const counter of counters)counter.textContent=lifeAvailability(lives.count);
  for(const refill of root.querySelectorAll('[data-life-refill]'))refill.textContent=lifeRefill(lives.nextAt,now);
- for(const start of root.querySelectorAll('[data-life-start]'))start.disabled=!lives.count;
+ for(const start of starts)start.disabled=!lives.count;
  if(account&&lives.nextAt!==null&&lives.nextAt<=now&&now-lastLifeRefresh>=5000){
   lastLifeRefresh=now;dropPanel.checkUpdates(dayInMadrid());
  }
