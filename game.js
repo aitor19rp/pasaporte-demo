@@ -33,9 +33,12 @@ export function buyPack(state,packId,rng=randomUnit){
  if(pack.id==='welcome')next.welcomeUsed=true;
  const rarity=drawRarity(pack.odds,rng);
  const candidates=placesByRarity.get(rarity);
- const place=candidates[Math.floor(sample(rng)*candidates.length)].id;
+ const placeRoll=sample(rng);
  const finish=sample(rng)<HOLO_CHANCE?'holo':'normal';
- const key=cardKey(place,rarity,finish);
+ const keys=candidates.map(place=>cardKey(place.id,rarity,finish));
+ const weights=keys.map(key=>state.owned[key]?1:3);
+ let draw=placeRoll*weights.reduce((sum,weight)=>sum+weight,0);
+ const key=keys[weights.findIndex(weight=>(draw-=weight)<0)];
  const duplicate=Boolean(next.owned[key]);
  next.owned[key]=(next.owned[key]||0)+1;
  const cards=[{key,duplicate,miles:0}];

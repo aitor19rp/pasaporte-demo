@@ -11,7 +11,7 @@ export function packOdds(pack){
  <caption>Probabilidades · 1 carta por sobre</caption>
  <thead class="pp-sr"><tr><th scope="col">Rareza</th><th scope="col">Probabilidad</th></tr></thead>
  <tbody>${entries.map(({rarity,weight})=>`<tr><th scope="row"><span class="pp-odds-dot" style="--rarity-color:${rarity.color}" aria-hidden="true"></span>${rarity.name}</th><td>${pct(weight)}</td></tr>`).join('')}</tbody>
- </table><p class="pp-pack-finish"><span>Acabado holográfico: <strong>${percent.format(HOLO_CHANCE)}</strong></span><span>Normal: ${percent.format(1-HOLO_CHANCE)}</span></p>
+ </table><p class="pp-pack-finish"><span>Acabado holográfico: <strong>${percent.format(HOLO_CHANCE)}</strong></span><span>Normal: ${percent.format(1-HOLO_CHANCE)}</span></p><p class="pp-hint">Dentro de la rareza y el acabado que salgan, las cartas que te faltan tienen más opciones.</p>
  </section>`;
 }
 
