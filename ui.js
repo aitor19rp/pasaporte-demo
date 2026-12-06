@@ -31,11 +31,21 @@ export function packCatalog(state,account,busy=false){
 
 export function packReel(pack,action,result){
  const entries=RARITIES.map((rarity,index)=>({rarity,weight:pack.odds[index]})).filter(entry=>entry.weight>0);
+ const alternatives=entries.filter(entry=>entry.rarity.id!==result.rarity.id);
+ // Scatter occasional previews through the reel without drawing another prize.
+ const previewSlots=new Set();
+ if(alternatives.length){
+  previewSlots.add(15+Math.floor(Math.random()*3));
+  if(Math.random()<.55)previewSlots.add(3+Math.floor(Math.random()*3));
+  if(Math.random()<.55)previewSlots.add(9+Math.floor(Math.random()*3));
+ }
  const envelopes=Array.from({length:23},(_,index)=>{
   const winner=index===20;
-  let pick=(index*3701)%10000;
-  const rarity=winner?result.rarity:entries.find(entry=>(pick-=entry.weight)<0).rarity;
-  return `<span class="pp-reel-item" style="--reel-color:${rarity.color}" ${winner?`data-reel-winner data-rarity="${rarity.id}" data-finish="${result.finish}"`:''}>
+  const preview=previewSlots.has(index);
+  let pick=Math.random()*10000;
+  const entry=preview?alternatives[Math.floor(Math.random()*alternatives.length)]:entries.find(item=>(pick-=item.weight)<0);
+  const rarity=winner?result.rarity:entry.rarity;
+  return `<span class="pp-reel-item" style="--reel-color:${rarity.color}" data-rarity="${rarity.id}" ${preview?'data-reel-preview':''} ${winner?`data-reel-winner data-finish="${result.finish}"`:''}>
   <span aria-hidden="true">✦</span><strong>${rarity.name}</strong>${winner&&result.finish==='holo'?'<small>Holográfica</small>':''}</span>`;
  }).join('');
  return `<div class="pp-reel">

@@ -1,7 +1,7 @@
 import {PACKS,PLACES,RARITIES,purchasedPack} from './data.js?v=35';
 import {cardKey,CRAFT_COST,parseCard,VISIT_CYCLE,visitReward} from './game.js?v=35';
 
-import {packCatalog,packDetail,packReel,cardRevealBadge,packResultActions} from './ui.js?v=42';
+import {packCatalog,packDetail,packReel,cardRevealBadge,packResultActions} from './ui.js?v=44';
 
 export function renderAccountPacks({state,selected,busy,renderCard,renderPack,animateReveal,landingReveal}){
  const pending=state.pendingPack;
