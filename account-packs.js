@@ -1,26 +1,27 @@
 import {PACKS,PLACES,RARITIES,purchasedPack} from './data.js?v=35';
 import {cardKey,CRAFT_COST,parseCard,VISIT_CYCLE,visitReward} from './game.js?v=35';
 
-import {packCatalog,packDetail,packReel} from './ui.js?v=35';
+import {packCatalog,packDetail,packReel} from './ui.js?v=36';
 
-export function renderAccountPacks({state,selected,busy,renderCard,renderPack,animateReveal,landingReveal,autoReveal}){
+export function renderAccountPacks({state,selected,busy,renderCard,renderPack,animateReveal,landingReveal}){
  const pending=state.pendingPack;
  const button=(label,action,disabled=busy)=>'<button type="button" class="pp-button pp-button-full" data-action="drop-pack-'+
   action+'"'+(disabled?' disabled':'')+'>'+label+'</button>';
  if(pending){
   const pack=purchasedPack(pending.packId);
   const name=pack.name;
-  if(pending.stage==='sealed')return '<h3>'+name+'</h3><div class="pp-pack-area">'+renderPack(pending.packId,pending.cards.length)+'</div>'+button('Romper el sello','tear');
+  if(busy&&!pending.revealed)return '<p role="status">Preparando el sobre…</p>';
+  if(pending.stage==='sealed')return '<h3>'+name+'</h3><div class="pp-pack-area">'+renderPack(pending.packId,pending.cards.length)+'</div>'+button('Continuar apertura','tear');
   if(pending.stage==='summary')return '<h3>'+(pending.cards.length===1?'Carta del sobre':'Cartas del sobre')+'</h3><div class="pp-drop-cards">'+
    pending.cards.map(card=>renderCard(card.key)).join('')+'</div>'+button('Guardar y cerrar el sobre','finish')+
    '<button type="button" class="pp-button pp-button-secondary pp-button-full" data-action="drop-pack-finish" data-choice="repeat" '+(busy?'disabled':'')+'>Abrir otro sobre</button>';
   const current=pending.cards[pending.index];
   const title=name+(pending.cards.length>1?' · Carta '+(pending.index+1)+' de '+pending.cards.length:'');
   if(!current)return '<section class="pp-opening pp-opening-reel"><p class="pp-kicker">'+title+
-   '</p><h2>Tu próximo destino</h2>'+packReel(pack,'drop-pack-reveal',{disabled:busy,auto:autoReveal})+'</section>';
+   '</p><h2>Tu próximo destino</h2>'+button('Revelar carta','reveal')+'</section>';
   const reading=parseCard(current.key);
   if(landingReveal)return '<section class="pp-opening"><p class="pp-kicker">'+title+
-   '</p><h2>Tu próximo destino</h2>'+packReel(pack,'drop-pack-land',{result:reading})+'</section>';
+   '</p><h2>Tu próximo destino</h2>'+packReel(pack,'drop-pack-land',reading)+'</section>';
   return '<section class="pp-opening pp-opening-result'+(animateReveal?' pp-reveal-arrival':'')+'" style="--reveal-tone:'+reading.rarity.color+
    '"><p class="pp-kicker">'+title+'</p><h2>'+reading.place.name+'</h2>'+
    '<div class="pp-flip is-revealed" data-rarity="'+reading.rarity.id+'" data-finish="'+reading.finish+'"><div class="pp-flip-inner"><div class="pp-card-front">'+renderCard(current.key,false)+'</div></div></div>'+

@@ -29,21 +29,20 @@ export function packCatalog(state,account,busy=false){
  </button>`).join('')}</div>`;
 }
 
-export function packReel(pack,action,{disabled=false,auto=true,result=null}={}){
+export function packReel(pack,action,result){
  const entries=RARITIES.map((rarity,index)=>({rarity,weight:pack.odds[index]})).filter(entry=>entry.weight>0);
  const envelopes=Array.from({length:23},(_,index)=>{
-  const winner=result&&index===20;
+  const winner=index===20;
   let pick=(index*3701)%10000;
   const rarity=winner?result.rarity:entries.find(entry=>(pick-=entry.weight)<0).rarity;
   return `<span class="pp-reel-item" style="--reel-color:${rarity.color}" ${winner?`data-reel-winner data-rarity="${rarity.id}" data-finish="${result.finish}"`:''}>
   <span aria-hidden="true">✦</span><strong>${rarity.name}</strong>${winner&&result.finish==='holo'?'<small>Holográfica</small>':''}</span>`;
  }).join('');
- const label=result?'Ver carta':'Revelar carta';
- return `<div class="pp-reel" data-auto="${auto&&!disabled}" data-landing="${Boolean(result)}" aria-busy="${disabled}">
+ return `<div class="pp-reel">
  <div class="pp-reel-window" aria-hidden="true"><div class="pp-reel-track">${envelopes}</div><span class="pp-reel-marker"></span></div>
- ${result?`<p class="pp-reel-outcome" role="status">${result.rarity.name}${result.finish==='holo'?' · Holográfica':''}</p>`:''}
- <button type="button" class="pp-button pp-button-secondary pp-button-full" data-action="${action}" data-reel-reveal aria-label="${label}" ${disabled?'disabled':''}>
- <span class="pp-reel-skip">${result?'Ver carta':'Saltar animación'}</span><span class="pp-reel-manual">${label}</span></button></div>`;
+ <p class="pp-reel-outcome" role="status">${result.rarity.name}${result.finish==='holo'?' · Holográfica':''}</p>
+ <button type="button" class="pp-button pp-button-secondary pp-button-full" data-action="${action}" data-reel-reveal>
+ <span class="pp-reel-skip">Saltar animación</span><span class="pp-reel-manual">Ver carta</span></button></div>`;
 }
 
 export function packDetail(pack,state,account,busy=false){
@@ -52,8 +51,7 @@ export function packDetail(pack,state,account,busy=false){
  const missing=used||gift?0:Math.max(0,pack.cost-state.coins);
  const back=account?'drop-pack-back':'pack-back';
  const buy=account?'drop-pack-buy':'buy-pack';
- const label=used?'Ya recogido':gift?(account?'Abrir regalo de la cuenta':'Abrir regalo · Gran expedición'):
-  account?'Abrir sobre de la cuenta':pack.cost?'Abrir sobre':'Abrir sobre de bienvenida';
+ const label=busy?'Abriendo…':used?'Ya recogido':gift?'Girar con regalo':'Girar';
  return `<section class="pp-shop-description pp-pack-detail">
  <button type="button" class="pp-back pp-pack-back" data-action="${back}" ${busy?'disabled':''}><i data-lucide="arrow-left" aria-hidden="true"></i> Todos los sobres</button>
  <div class="pp-pack-detail-title" data-pack-tone="${pack.color}"><span class="pp-catalog-icon"><i data-lucide="mail" aria-hidden="true"></i></span>
