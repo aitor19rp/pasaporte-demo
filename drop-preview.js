@@ -146,8 +146,8 @@ export function createDropPanel({escape,renderCard,renderFallbackName,findPlace,
    const difficulty={easy:'Fácil',medium:'Media',hard:'Difícil'}[round.question.difficulty];
    const detail=legacyDaily?'Pregunta '+(round.index+1)+' de '+round.length:difficulty;
    content=(detail?'<p>'+detail+'</p>':'')+'<h4 tabindex="-1">'+escape(round.question.text)+'</h4>'+
-    (isComparison?comparison(round.question):triviaPhoto(round.question))+'<div class="pp-answers">'+
-    round.question.answers.map((answer,index)=>action(escape(answer),'drop-trivia-answer',{disabled:busy,value:index})).join('')+
+    (isComparison?comparison(round.question):triviaPhoto(round.question))+'<div class="pp-answers'+(isComparison?' pp-comparison-answers':'')+'">'+
+    round.question.answers.map((answer,index)=>action((isComparison?'<span class="pp-answer-letter" aria-hidden="true">'+(index===0?'↓':'↑')+'</span>':'')+escape(answer),'drop-trivia-answer',{disabled:busy,value:index})).join('')+
     '</div>'+leave;
   }
   const score=playing&&(!round.finished||reviewingTrivia(round))?

@@ -298,3 +298,7 @@ body{min-height:100vh;min-height:100svh}
 
 #pasaporte-preview .pp-result-answer{margin:12px auto;width:100%;max-width:480px}
 #pasaporte-preview .pp-result-answer summary{padding:12px;min-height:44px;cursor:pointer;font-weight:600}
+
+#pasaporte-preview .pp-comparison-answers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#pasaporte-preview .pp-comparison-answers .pp-answer{justify-content:center;text-align:center;min-height:44px;padding-inline:6px;gap:6px}
+#pasaporte-preview .pp-comparison-answers .pp-answer-letter{flex-shrink:0}
