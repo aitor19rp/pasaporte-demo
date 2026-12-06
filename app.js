@@ -1,9 +1,9 @@
 import {holoMotionControl,installHoloMotion} from './holo-motion.js?v=3';
 import {PLACES,EDITION_COUNT,RARITIES,PACKS,purchasedPack} from './data.js?v=51';
-import {STORAGE_KEY,CRAFT_COST,initialState,restoreState,parseCard,cardKey,buyPack,claimPack,craftRare,dayInMadrid,triviaLifeStatus,startTrivia,spendGameLife,triviaMultiplier,comparisonMultiplier,awardTriviaAnswer,awardComparisonAnswer,recordVisit,visitReward,duplicateExchangePreview,exchangeDuplicates} from './game.js?v=51';
+import {STORAGE_KEY,initialState,restoreState,parseCard,cardKey,buyPack,claimPack,dayInMadrid,triviaLifeStatus,startTrivia,spendGameLife,triviaMultiplier,comparisonMultiplier,awardTriviaAnswer,awardComparisonAnswer,recordVisit,visitReward,duplicateExchangePreview,exchangeDuplicates} from './game.js?v=52';
 import {nextComparison} from './comparisons.js?v=18';
 import {formatBalance,exactBalance,packOdds,packCatalog,packDetail,packReel,cardRevealBadge,packResultActions,pct,gamesHub,gameLaunch,gameScore,gameResult,lifeAvailability,lifeRefill,quizAutoAdvanceEnabled,scheduleQuizAdvance} from './ui.js?v=51';
-import {createDropPanel} from './drop-preview.js?v=51';
+import {createDropPanel} from './drop-preview.js?v=52';
 
 const root=document.getElementById('pasaporte-preview');
 const main=document.getElementById('pp-main');
@@ -74,17 +74,11 @@ function exchangeDialog(){
 }
 function currencyGuide(){
  return `<section class="pp-currency-guide" aria-labelledby="pp-currency-guide-title">
- <h2 id="pp-currency-guide-title">Monedas y millas</h2>
+ <h2 id="pp-currency-guide-title">Monedas</h2>
  <div class="pp-currency-guide-items">
   <article><span class="pp-currency-icon pp-currency-coins">${icon('coins')}</span><div>
-   <h3>Cómo conseguir monedas</h3>
    <p>Recibe monedas al entrar cada día, al acertar en los juegos y al canjear cartas repetidas. Úsalas para abrir sobres.</p>
    ${button('Ir a Juegos '+icon('arrow-right'),'games','pp-currency-link')}
-  </div></article>
-  <article><span class="pp-currency-icon pp-currency-miles">${icon('plane')}</span><div>
-   <h3>Para qué sirven las millas</h3>
-   <p>Consigue millas al completar la ruta de 30 días. Por ${CRAFT_COST} millas puedes elegir una carta Rara normal que te falte.</p>
-   ${button('Ir a Mi pasaporte '+icon('arrow-right'),'collection','pp-currency-link')}
   </div></article>
  </div></section>`;
 }
@@ -118,7 +112,7 @@ function collection(){
  <div class="pp-filters"><label>Rareza<select id="pp-rarity-filter"><option value="all">Todas las rarezas</option>${RARITIES.map(r=>`<option value="${r.id}" ${r.id===rarityFilter?'selected':''}>${r.name}</option>`).join('')}</select></label><label class="pp-holo-filter"><input type="checkbox" id="pp-holo-filter" ${onlyHolo?'checked':''}>Solo holográficas</label></div>
  <div class="pp-card-gallery">${filtered.map(c=>`<button type="button" class="pp-card-button" data-card="${c.key}" aria-label="${c.place.name}, ${c.rarity.name}, ${c.finish==='holo'?'holográfica':'normal'}">${travelCard(c.key,{small:true})}${state.owned[c.key]>1?`<span class="pp-copy-count">${state.owned[c.key]} copias</span>`:''}</button>`).join('')}</div>
  ${!filtered.length?`<div class="pp-empty">${icon('sparkles')}<h3>Tu próxima joya está por llegar.</h3><p>Aún no tienes cartas con este acabado y rareza.</p>${button('Descubrir sobres','packs','pp-button-secondary')}</div>`:''}
- <div class="pp-craft-banner"><span>${icon('plane')}</span><div><h3>Tus repetidas te llevan más lejos</h3><p>${exchange.copies} copias para canjear · ${exchange.coins} monedas por tus repetidas.</p></div><button type="button" class="pp-textbutton" data-action="exchange-menu" ${exchange.copies?'':'disabled'}>Canjear repetidas ${icon('arrow-up-right')}</button></div><div class="pp-miles-use"><p>Consigue una carta Rara que te falte por ${CRAFT_COST} millas.</p><button type="button" class="pp-textbutton" data-action="craft-menu">Usar mis millas ${icon('arrow-up-right')}</button></div>
+ <div class="pp-craft-banner"><span>${icon('plane')}</span><div><h3>Tus repetidas te llevan más lejos</h3><p>${exchange.copies} copias para canjear · ${exchange.coins} monedas por tus repetidas.</p></div><button type="button" class="pp-textbutton" data-action="exchange-menu" ${exchange.copies?'':'disabled'}>Canjear repetidas ${icon('arrow-up-right')}</button></div>
  <p class="pp-hint">Cada lugar tiene una rareza fija y dos acabados: normal y holográfico.</p><div id="pp-drop-preview" data-location="collection"></div>`;
 }
 function opening(){
@@ -255,9 +249,6 @@ function cardDialog(key,edition=null,trigger){
  const owned=(dropPanel.account()?.state??state).owned[key];
  openModal(esc(edition?.name??c.place.name),`<div class="pp-modal-card">${travelCard(key,{edition})}</div>${holoMotionControl(c.finish)}<p class="pp-fact">${c.place.fact}</p><div class="pp-detail-meta"><div>Continente<strong>${c.place.continent}</strong></div><div>Edición<strong>${c.rarity.name}</strong></div><div>Acabado<strong>${c.finish==='holo'?'Holográfica':'Normal'}</strong></div></div> ${edition?.serial===null?`<p class="pp-hint">Vista previa de la tirada. ${pct(edition.chance)} de probabilidad por apertura · ${edition.price} monedas. El número se asigna al conseguir la carta.</p>`:edition?'':`<p class="pp-hint">${owned?'Esta edición ya está en tu colección.':'Ejemplo de edición de la colección.'}</p>`}`,trigger);
 }
-function craftDialog(){
- openModal('Elige tu próxima carta Rara',`<p class="pp-subtitle">Elige una edición normal que aún no tengas. Cuesta ${CRAFT_COST} millas.</p><div class="pp-craft-balance">${icon('plane')} Tienes ${state.miles} millas</div><div class="pp-craft-list">${PLACES.filter(p=>p.rarity==='rare').map(p=>{const owned=Boolean(state.owned[cardKey(p.id,'rare')]);return `<div><img src="${p.art}" alt=""><div><strong>${p.name}</strong><span>Rara · normal</span></div><button type="button" class="pp-button pp-button-secondary" data-craft="${p.id}" ${owned||state.miles<CRAFT_COST?'disabled':''}>${owned?'Conseguida':'Canjear · 80'}</button></div>`;}).join('')}</div>`);
-}
 modal.addEventListener('close',()=>{if(focusReturn?.isConnected)focusReturn.focus();});
 root.addEventListener('change',e=>{if(dropPanel.changeFilter(e.target))return;if(e.target.id==='pp-rarity-filter'){rarityFilter=e.target.value;render();document.getElementById('pp-rarity-filter').focus();}if(e.target.id==='pp-holo-filter'){onlyHolo=e.target.checked;render();document.getElementById('pp-holo-filter').focus();}});
 root.addEventListener('submit',e=>{
@@ -278,7 +269,6 @@ root.addEventListener('click',e=>{
    return;
   }
   if(b.dataset.card){cardDialog(b.dataset.card,null,b);return;}
-  if(b.dataset.craft){state=craftRare(state,b.dataset.craft);persist();modal.close();render();announce('Millas canjeadas. Tu carta Rara ya está en la colección.');return;}
   if(b.dataset.answer!==undefined&&round&&!round.finished&&round.selected===null){
    round.selected=Number(b.dataset.answer);
    const question=round.questions[round.index];
@@ -316,7 +306,6 @@ root.addEventListener('click',e=>{
    case 'game-intro':gameIntro(b.dataset.choice,b);break;
    case 'odds':oddsDialog(b.dataset.packId||packChoice);break;
    case 'rarities':raritiesDialog();break;
-   case 'craft-menu':craftDialog();break;
    case 'daily-calendar':dailyDialog();break;
    case 'exchange-menu':exchangeDialog();break;
    case 'exchange-confirm':{const result=exchangeDuplicates(state);state=result.state;persist();modal.close();render();announce(`Has recibido ${result.preview.coins} monedas. Conservas una copia de cada edición.`);break;}
@@ -332,7 +321,6 @@ root.addEventListener('click',e=>{
    case 'drop-pack-land':
    case 'drop-pack-next':
    case 'drop-pack-exchange':
-   case 'drop-pack-craft':
    case 'drop-pack-finish':void dropPanel.accountPack(b.dataset.action.slice('drop-pack-'.length),b.dataset.choice);break;
    case 'drop-card-preview':{
     const example=dropPanel.limitedExample();

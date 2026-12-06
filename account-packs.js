@@ -1,6 +1,6 @@
 import {holoMotionControl} from './holo-motion.js?v=3';
-import {PACKS,PLACES,RARITIES,purchasedPack} from './data.js?v=51';
-import {cardKey,CRAFT_COST,parseCard,VISIT_CYCLE,visitReward} from './game.js?v=51';
+import {PACKS,RARITIES,purchasedPack} from './data.js?v=51';
+import {parseCard,VISIT_CYCLE,visitReward} from './game.js?v=52';
 
 import {packCatalog,packDetail,packReel,cardRevealBadge,packResultActions} from './ui.js?v=51';
 
@@ -52,11 +52,7 @@ export function renderAccountCollection({state,renderCard,busy,rarityFilter,only
   exchange.copies+(exchange.copies===1?' copia adicional':' copias adicionales')+' · '+exchange.coins+' monedas. Conservas una copia de cada edición.</p>'+
   '<button type="button" class="pp-button pp-button-full" data-action="drop-pack-exchange" data-choice="'+exchange.token+'"'+(busy?' disabled':'')+
   '>Confirmar canje de repetidas</button>':'';
- const available=PLACES.filter(place=>place.rarity==='rare'&&!owned[cardKey(place.id,'rare')]);
- const craft=available.length?'<h3>Completa tu colección</h3><p>Elige una Rara normal que te falte por '+CRAFT_COST+
-  ' millas.</p><div class="pp-drop-craft">'+available.map(place=>'<button type="button" class="pp-button pp-button-secondary" data-action="drop-pack-craft" data-choice="'+place.id+
-   '"'+(busy||miles<CRAFT_COST?' disabled':'')+'>Canjear '+place.name+' · '+CRAFT_COST+'</button>').join('')+'</div>':'';
- return heading+exchangeForm+craft+cards;
+ return heading+exchangeForm+cards;
 }
 
 export function renderAccountDaily(state){

@@ -1,6 +1,5 @@
 import {RARITIES,HOLO_CHANCE,PLACES,FINISHES,PACKS,QUESTIONS,purchasedPack} from './data.js?v=51';
 export const STORAGE_KEY='pasaporte:collection:v2';
-export const CRAFT_COST=80;
 export const TRIVIA_MAX_LIVES=15;
 export const TRIVIA_LIFE_MS=5*60*1000;
 const triviaBaseCoins={easy:60,medium:72,hard:90};
@@ -46,16 +45,6 @@ export function buyPack(state,packId,rng=randomUnit){
  return next;
 }
 export function claimPack(state){const next=structuredClone(state);next.pendingPack=null;return next;}
-export function craftRare(state,placeId){
- if(state.pendingPack)throw new Error('Termina de abrir tu sobre.');
- const place=PLACES.find(p=>p.id===placeId);
- if(!place)throw new Error('Lugar desconocido.');
- if(place.rarity!=='rare')throw new Error('Solo puedes canjear millas por una carta Rara.');
- const key=cardKey(placeId,'rare');
- if(state.owned[key])throw new Error('Ya tienes esta edición Rara.');
- if(state.miles<CRAFT_COST)throw new Error('Necesitas 80 millas para crear esta carta.');
- const next=structuredClone(state);next.miles-=CRAFT_COST;next.owned[key]=1;return next;
-}
 export function dayInMadrid(now=new Date()){
  const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Madrid',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(now);
  const get=t=>parts.find(p=>p.type===t).value;return `${get('year')}-${get('month')}-${get('day')}`;
