@@ -64,12 +64,28 @@ function exchangeDialog(){
  const preview=duplicateExchangePreview(state);
  openModal('Canjea repetidas por millas',`<p class="pp-subtitle">Tienes ${preview.copies} copias adicionales. Conservas siempre una de cada edición.</p><div class="pp-exchange-list">${preview.items.map(item=>{const c=parseCard(item.key);return `<div><span><strong>${c.place.name}</strong><small>${c.rarity.name} · ${c.finish==='holo'?'holográfica':'normal'} · ${item.copies} ${item.copies===1?'copia':'copias'}</small></span><b>+${item.miles} millas</b></div>`;}).join('')}</div><div class="pp-info-box">Total del canje: <strong>${preview.miles} millas</strong></div>${preview.copies?button('Confirmar canje · '+preview.miles+' millas','exchange-confirm','pp-button-full'):''}<p class="pp-hint">Las copias canjeadas salen de tu inventario. Las millas te permiten elegir una carta Rara que te falte.</p>`);
 }
+function currencyGuide(){
+ return `<section class="pp-currency-guide" aria-labelledby="pp-currency-guide-title">
+ <h2 id="pp-currency-guide-title">Monedas y millas</h2>
+ <div class="pp-currency-guide-items">
+  <article><span class="pp-currency-icon pp-currency-coins">${icon('coins')}</span><div>
+   <h3>Cómo conseguir monedas</h3>
+   <p>Recibe monedas al entrar cada día y por cada acierto en Trivia o Mayor o menor. Úsalas para abrir sobres.</p>
+   ${button('Ir a Juegos '+icon('arrow-right'),'games','pp-currency-link')}
+  </div></article>
+  <article><span class="pp-currency-icon pp-currency-miles">${icon('plane')}</span><div>
+   <h3>Para qué sirven las millas</h3>
+   <p>Canjea copias repetidas por millas en Mi pasaporte. Por ${CRAFT_COST} millas puedes elegir una carta Rara normal que te falte.</p>
+   ${button('Ir a Mi pasaporte '+icon('arrow-right'),'collection','pp-currency-link')}
+  </div></article>
+ </div></section>`;
+}
 function home(){
  const account=dropPanel.account();
  const count=knownKeys().length;
  return `<div class="pp-home-layout"><div class="pp-home-feature"><p class="pp-kicker">Cada lugar guarda una historia</p><h1>El mundo,<br>carta a carta.</h1><p class="pp-subtitle">Juega. Abre un sobre. Descubre algo extraordinario.</p>
  <section class="pp-hero pp-new-hero"><img src="assets/art-paris.jpg" alt="Ilustración de la Torre Eiffel"><div class="pp-hero-content"><span class="pp-chip">${icon('sparkles')} ${PLACES.length} LUGARES POR DESCUBRIR</span><div><h2>Tu próxima<br>gran historia.</h2><p>Descubre lugares en edición normal y holográfica.</p><div class="pp-hero-actions">${button('Descubrir sobres '+icon('arrow-right'),'packs','pp-button-light')}<span>Desde ${exactBalance(PACKS[1].cost)} monedas</span></div></div></div></section>
- </div><aside class="pp-home-side" aria-label="Tu progreso">${account?'<div id="pp-drop-preview" data-location="home"></div>':dailyPanel()+`<div class="pp-section-title"><h2>Tu primera colección</h2><span>${count} / ${EDITION_COUNT} ediciones</span></div><div class="pp-album"><span class="pp-album-icon">${icon('book-open')}</span><div class="pp-album-body"><h3>Iconos del mundo</h3><p>${placesFound()} de ${PLACES.length} lugares · ${count} ediciones conseguidas</p><div class="pp-progress-track" role="progressbar" aria-label="Ediciones conseguidas" aria-valuenow="${count}" aria-valuemin="0" aria-valuemax="${EDITION_COUNT}"><div class="pp-progress-fill" style="width:${count/EDITION_COUNT*100}%"></div></div></div></div>
+ ${currencyGuide()}</div><aside class="pp-home-side" aria-label="Tu progreso">${account?'<div id="pp-drop-preview" data-location="home"></div>':dailyPanel()+`<div class="pp-section-title"><h2>Tu primera colección</h2><span>${count} / ${EDITION_COUNT} ediciones</span></div><div class="pp-album"><span class="pp-album-icon">${icon('book-open')}</span><div class="pp-album-body"><h3>Iconos del mundo</h3><p>${placesFound()} de ${PLACES.length} lugares · ${count} ediciones conseguidas</p><div class="pp-progress-track" role="progressbar" aria-label="Ediciones conseguidas" aria-valuenow="${count}" aria-valuemin="0" aria-valuemax="${EDITION_COUNT}"><div class="pp-progress-fill" style="width:${count/EDITION_COUNT*100}%"></div></div></div></div>
  <button type="button" class="pp-link" data-action="rarities">Conoce las rarezas ${icon('arrow-right')}</button>`}</aside></div>`;
 }
 function gamesPage(){
@@ -281,6 +297,7 @@ root.addEventListener('click',e=>{
   switch(b.dataset.action){
    case 'home':navigate('explorar');break;
    case 'games':navigate('juegos');break;
+   case 'collection':navigate('coleccion');break;
    case 'packs':navigate('sobres');break;
    case 'pack-back':{const previous=packChoice;packChoice=null;render();main.querySelector(`[data-pack="${previous}"]`)?.focus();break;}
    case 'close-modal':modal.close();break;

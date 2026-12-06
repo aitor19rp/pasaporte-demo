@@ -36,6 +36,16 @@ body{min-height:100vh;min-height:100svh}
 #pasaporte-preview .pp-hero p{font-size:13px}
 #pasaporte-preview .pp-chip{max-width:100%;font-size:10px;line-height:1.6;letter-spacing:.5px}
 #pasaporte-preview .pp-home-layout{display:grid;row-gap:24px}
+#pasaporte-preview .pp-currency-guide{margin-top:24px;padding:17px;border:1px solid var(--pp-line);border-radius:17px;background:var(--pp-paper)}
+#pasaporte-preview .pp-currency-guide h2{color:var(--pp-accent);font-size:20px;margin-bottom:12px}
+#pasaporte-preview .pp-currency-guide-items{display:grid;gap:12px}
+#pasaporte-preview .pp-currency-guide article{display:grid;grid-template-columns:36px minmax(0,1fr);align-items:start;gap:10px;padding-top:12px;border-top:1px solid var(--pp-line)}
+#pasaporte-preview .pp-currency-guide article p{margin:5px 0 0;font-size:13px;line-height:1.55;color:var(--pp-muted)}
+#pasaporte-preview .pp-currency-icon{display:grid;place-items:center;width:36px;height:36px;border-radius:10px}
+#pasaporte-preview .pp-currency-coins{background:var(--pp-gold-bg);color:var(--pp-gold)}
+#pasaporte-preview .pp-currency-miles{background:var(--pp-soft);color:var(--pp-accent)}
+#pasaporte-preview .pp-currency-guide .pp-currency-link{display:inline-flex;align-items:center;gap:5px;padding:0;border:0;background:transparent;color:var(--pp-accent);font-size:12px}
+#pasaporte-preview .pp-currency-link svg{width:14px;height:14px}
 #pasaporte-preview .pp-home-feature,#pasaporte-preview .pp-home-side{min-width:0}
 #pasaporte-preview .pp-section-title{flex-wrap:wrap;row-gap:5px}
 #pasaporte-preview .pp-section-title>span{font-size:12px;white-space:nowrap}
