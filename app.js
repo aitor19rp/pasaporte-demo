@@ -1,8 +1,8 @@
-import {PLACES,EDITION_COUNT,RARITIES,PACKS} from './data.js?v=9';
-import {STORAGE_KEY,CRAFT_COST,initialState,restoreState,parseCard,cardKey,buyPack,claimPack,craftRare,dayInMadrid,triviaLifeStatus,startTrivia,spendGameLife,triviaMultiplier,comparisonMultiplier,awardTriviaAnswer,awardComparisonAnswer,recordVisit,visitReward,duplicateExchangePreview,exchangeDuplicates} from './game.js?v=31';
+import {PLACES,EDITION_COUNT,RARITIES,PACKS,purchasedPack} from './data.js?v=32';
+import {STORAGE_KEY,CRAFT_COST,initialState,restoreState,parseCard,cardKey,buyPack,claimPack,craftRare,dayInMadrid,triviaLifeStatus,startTrivia,spendGameLife,triviaMultiplier,comparisonMultiplier,awardTriviaAnswer,awardComparisonAnswer,recordVisit,visitReward,duplicateExchangePreview,exchangeDuplicates} from './game.js?v=32';
 import {nextComparison} from './comparisons.js?v=18';
-import {formatBalance,exactBalance,packOdds,pct,gamesHub,gameLaunch,gameScore,gameResult,lifeAvailability,lifeRefill,quizAutoAdvanceEnabled,scheduleQuizAdvance} from './ui.js?v=31';
-import {createDropPanel} from './drop-preview.js?v=31';
+import {formatBalance,exactBalance,packOdds,pct,gamesHub,gameLaunch,gameScore,gameResult,lifeAvailability,lifeRefill,quizAutoAdvanceEnabled,scheduleQuizAdvance} from './ui.js?v=32';
+import {createDropPanel} from './drop-preview.js?v=32';
 
 const root=document.getElementById('pasaporte-preview');
 const main=document.getElementById('pp-main');
@@ -23,7 +23,7 @@ let rarityFilter='all',onlyHolo=false,round=null,tearing=false,focusReturn=null;
 const icon=name=>`<i data-lucide="${name}" aria-hidden="true"></i>`;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let accountLayout='';
-const dropPanel=createDropPanel({onUpdate:updateAccountUi,enabled:root.hasAttribute('data-drop-preview'),escape:esc,renderCard:(key,small=true,edition=null)=>travelCard(key,{small,edition}),renderFallbackName:key=>parseCard(key).place.name,findPlace:id=>PLACES.find(place=>place.id===id),renderBack:cardBack,renderIcons:icons,renderPack:(id,cardCount)=>packArt(PACKS.find(pack=>pack.id===id),{cardCount})});
+const dropPanel=createDropPanel({onUpdate:updateAccountUi,enabled:root.hasAttribute('data-drop-preview'),escape:esc,renderCard:(key,small=true,edition=null)=>travelCard(key,{small,edition}),renderFallbackName:key=>parseCard(key).place.name,findPlace:id=>PLACES.find(place=>place.id===id),renderBack:cardBack,renderIcons:icons,renderPack:(id,cardCount)=>packArt(purchasedPack(id),{cardCount})});
 const button=(text,action,cls='',data='')=>`<button type="button" class="pp-button ${cls}" data-action="${action}" ${data}>${text}</button>`;
 const knownKeys=()=>Object.keys(state.owned).filter(k=>parseCard(k));
 const placesFound=()=>new Set(knownKeys().map(k=>parseCard(k).place.id)).size;
@@ -100,7 +100,7 @@ function collection(){
  <p class="pp-hint">Cada lugar tiene una rareza fija y dos acabados: normal y holográfico.</p><div id="pp-drop-preview" data-location="collection"></div>`;
 }
 function opening(){
- const pack=PACKS.find(p=>p.id===state.pendingPack.packId);const p=state.pendingPack;
+ const pack=purchasedPack(state.pendingPack.packId);const p=state.pendingPack;
  if(p.stage==='sealed')return `<div class="pp-opening"><p class="pp-kicker">Tu expedición está a punto de empezar</p><h1>${p.cards.length===1?'Una carta por descubrir.':'Tres cartas por descubrir.'}</h1><div class="pp-pack-area pp-sealed-area">${packArt(pack,{opening:true,cardCount:p.cards.length})}</div><p class="pp-subtitle">${p.cards.length===1?pack.guarantee:'Sobre adquirido con tres cartas'}.</p>${button(tearing?'Abriendo…':'Romper el sello '+icon('scissors'),'tear-pack','pp-button-full',tearing?'disabled':'')}<p class="pp-hint">${p.payment==='ticket'?'Regalo de tu ruta de 30 días':pack.cost?'Sobre adquirido':'Regalo de bienvenida'}</p></div>`;
  if(p.stage==='summary')return packSummary();
  const result=p.cards[p.index],c=parseCard(result.key);

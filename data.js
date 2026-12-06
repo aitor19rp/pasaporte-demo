@@ -13,7 +13,7 @@ export const BASE_ODDS=[6200,1600,1100,550,340,170,40];
 export const RARE_SLOT_ODDS=[0,0,7700,1300,650,300,50];
 export const EPIC_SLOT_ODDS=[0,0,0,0,9000,900,100];
 const LEGENDARY_SLOT_ODDS=[0,0,0,0,0,9500,500];
-export const HOLO_CHANCE=0.1;
+export const HOLO_CHANCE=0.001;
 export const PLACES=[
   {id:'paris',rarity:'common',name:'Torre Eiffel',city:'París',country:'Francia',continent:'Europa',year:'1889',number:'001',art:'assets/art-paris.jpg',photo:'assets/photo-paris.jpg',fact:'Nació para la Exposición Universal de 1889. Su silueta de hierro se convirtió en uno de los grandes símbolos de París.'},
   {id:'roma',rarity:'common',name:'Coliseo',city:'Roma',country:'Italia',continent:'Europa',year:'80 d. C.',number:'002',art:'assets/art-roma.jpg',photo:'assets/photo-roma.jpg',fact:'El anfiteatro Flavio abrió sus puertas en el año 80 d. C. Sus arcos han acompañado casi dos milenios de historia de Roma.'},
@@ -32,8 +32,11 @@ export const PACKS=[
  {id:'reserve',shortName:'Reserva',name:'Reserva de exploración',label:'SOBRE DE RESERVA',subtitle:'Más opciones de encontrar una Épica o superior.',cost:2000,color:'reserve',guarantee:'Una Excepcional o superior garantizada',odds:[0,0,0,4400,4300,1100,200]},
  {id:'crossing',shortName:'Travesía',name:'Travesía épica',label:'SOBRE ÉPICO',subtitle:'Destinos para una ruta fuera de lo común.',cost:5000,color:'crossing',guarantee:'Una Épica o superior garantizada',odds:EPIC_SLOT_ODDS},
  {id:'summit',shortName:'Cumbre',name:'Ruta a la cumbre',label:'SOBRE LEGENDARIO',subtitle:'Los destinos más difíciles de encontrar.',cost:20000,color:'summit',guarantee:'Una Legendaria o superior garantizada',odds:LEGENDARY_SLOT_ODDS},
- {id:'aurora',shortName:'Aurora',name:'Ruta de las auroras',label:'SOBRE HOLOGRÁFICO',subtitle:'Una edición con brillo para tu pasaporte.',cost:600,color:'aurora',guarantee:'Una holográfica garantizada',odds:BASE_ODDS,holoChance:1}
 ];
+const retiredAurora={id:'aurora',name:'Ruta de las auroras',label:'SOBRE HOLOGRÁFICO',color:'aurora',cost:600,guarantee:'Una holográfica garantizada'};
+export function purchasedPack(id){
+ return id==='aurora'?retiredAurora:PACKS.find(pack=>pack.id===id);
+}
 export const QUESTIONS=[
  {place:'paris',difficulty:'easy',text:'¿En qué ciudad encontrarás este monumento?',answers:['París','Bruselas','Viena','Lyon'],correct:0,fact:'La Torre Eiffel se encuentra en París, junto al Campo de Marte.'},
  {place:'machu',difficulty:'easy',text:'¿Qué civilización construyó Machu Picchu?',answers:['Maya','Romana','Inca','Azteca'],correct:2,fact:'Los incas construyeron Machu Picchu en el siglo XV, en los Andes del actual Perú.'},

@@ -1,6 +1,6 @@
-import {triviaMultiplier,comparisonMultiplier} from './game.js?v=31';
-import {gamesHub,gameLaunch,gameScore,gameResult,quizAutoAdvanceEnabled,scheduleQuizAdvance} from './ui.js?v=31';
-import {renderAccountCollection,renderAccountDaily,renderAccountPacks} from './account-packs.js?v=31';
+import {triviaMultiplier,comparisonMultiplier} from './game.js?v=32';
+import {gamesHub,gameLaunch,gameScore,gameResult,quizAutoAdvanceEnabled,scheduleQuizAdvance} from './ui.js?v=32';
+import {renderAccountCollection,renderAccountDaily,renderAccountPacks} from './account-packs.js?v=32';
 
 const endpoint='./api/limited-drop';
 const operationKey='pasaporte:drop-operation';

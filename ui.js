@@ -1,15 +1,14 @@
-import {RARITIES,HOLO_CHANCE} from './data.js?v=9';
+import {RARITIES,HOLO_CHANCE} from './data.js?v=32';
 
 const percent=new Intl.NumberFormat('es-ES',{style:'percent',maximumFractionDigits:2});
 export const pct=points=>percent.format(points/10000);
 
 export function packOdds(pack){
- const holo=pack.holoChance??HOLO_CHANCE;
  return `<table class="pp-odds">
  <caption>Probabilidades · 1 carta por sobre</caption>
  <thead><tr><th scope="col">Rareza</th><th scope="col">Probabilidad</th></tr></thead>
  <tbody>${RARITIES.map((rarity,index)=>`<tr><th scope="row">${rarity.name}</th><td>${pct(pack.odds[index])}</td></tr>`).join('')}</tbody>
- </table><p class="pp-hint">Acabado holográfico: ${percent.format(holo)} · Normal: ${percent.format(1-holo)}. El acabado se sortea por separado.</p>`;
+ </table><p class="pp-hint">Acabado holográfico: ${percent.format(HOLO_CHANCE)} · Normal: ${percent.format(1-HOLO_CHANCE)}. El acabado se sortea por separado.</p>`;
 }
 
 const exact=new Intl.NumberFormat('es-ES',{maximumFractionDigits:0});

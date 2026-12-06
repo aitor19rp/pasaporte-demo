@@ -1,14 +1,14 @@
-import {PACKS,PLACES,RARITIES} from './data.js?v=9';
-import {cardKey,CRAFT_COST,parseCard,VISIT_CYCLE,visitReward} from './game.js?v=31';
+import {PACKS,PLACES,RARITIES,purchasedPack} from './data.js?v=32';
+import {cardKey,CRAFT_COST,parseCard,VISIT_CYCLE,visitReward} from './game.js?v=32';
 
-import {packOdds,exactBalance} from './ui.js?v=31';
+import {packOdds,exactBalance} from './ui.js?v=32';
 
 export function renderAccountPacks({state,selected,busy,renderCard,renderPack,renderBack,animateReveal}){
  const pending=state.pendingPack;
  const button=(label,action,disabled=busy)=>'<button type="button" class="pp-button pp-button-full" data-action="drop-pack-'+
   action+'"'+(disabled?' disabled':'')+'>'+label+'</button>';
  if(pending){
-  const name=PACKS.find(pack=>pack.id===pending.packId).name;
+  const name=purchasedPack(pending.packId).name;
   if(pending.stage==='sealed')return '<h3>'+name+'</h3><div class="pp-pack-area">'+renderPack(pending.packId,pending.cards.length)+'</div>'+button('Romper el sello','tear');
   if(pending.stage==='summary')return '<h3>'+(pending.cards.length===1?'Carta del sobre':'Cartas del sobre')+'</h3><div class="pp-drop-cards">'+
    pending.cards.map(card=>renderCard(card.key)).join('')+'</div>'+button('Guardar y cerrar el sobre','finish');

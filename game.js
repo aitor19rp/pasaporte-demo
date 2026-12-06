@@ -1,4 +1,4 @@
-import {RARITIES,HOLO_CHANCE,PLACES,FINISHES,PACKS,QUESTIONS} from './data.js?v=9';
+import {RARITIES,HOLO_CHANCE,PLACES,FINISHES,PACKS,QUESTIONS,purchasedPack} from './data.js?v=32';
 export const STORAGE_KEY='pasaporte:collection:v2';
 export const CRAFT_COST=80;
 export const TRIVIA_MAX_LIVES=15;
@@ -34,7 +34,7 @@ export function buyPack(state,packId,rng=randomUnit){
  const rarity=drawRarity(pack.odds,rng);
  const candidates=placesByRarity.get(rarity);
  const place=candidates[Math.floor(sample(rng)*candidates.length)].id;
- const finish=sample(rng)<(pack.holoChance??HOLO_CHANCE)?'holo':'normal';
+ const finish=sample(rng)<HOLO_CHANCE?'holo':'normal';
  const key=cardKey(place,rarity,finish);
  const duplicate=Boolean(next.owned[key]);
  next.owned[key]=(next.owned[key]||0)+1;
@@ -149,7 +149,7 @@ export function restoreState(value){
   const streak=integer(visits.streak);next.visits={lastDay:visits.lastDay,streak,best:Math.max(streak,integer(visits.best)),cycles:integer(visits.cycles)};
  }
  const p=value.pendingPack;
- if(p&&PACKS.some(x=>x.id===p.packId)&&Array.isArray(p.cards)&&[1,3].includes(p.cards.length)&&p.cards.every(c=>c&&canonicalKey(c.key))){
+ if(p&&purchasedPack(p.packId)&&Array.isArray(p.cards)&&[1,3].includes(p.cards.length)&&p.cards.every(c=>c&&canonicalKey(c.key))){
   next.pendingPack={id:integer(p.id),packId:p.packId,payment:['ticket','coins','welcome'].includes(p.payment)?p.payment:p.packId==='welcome'?'welcome':'coins',cards:p.cards.map(c=>({key:canonicalKey(c.key),duplicate:Boolean(c.duplicate),miles:integer(value.version===2?c.dust:c.miles)})),index:Math.min(p.cards.length-1,integer(p.index)),revealed:Boolean(p.revealed),stage:['sealed','cards','summary'].includes(p.stage)?p.stage:'sealed'};
   for(const c of next.pendingPack.cards)next.owned[c.key]=Math.max(1,next.owned[c.key]||0);
   if(value.version===3||value.version===4){
