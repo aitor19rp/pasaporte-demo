@@ -24,7 +24,7 @@ function packPrice(pack,state){
 export function packCatalog(state,account,busy=false){
  return `<div class="pp-pack-options pp-pack-catalog" role="group" aria-label="Elegir sobre${account?' de la cuenta':''}">
  ${PACKS.map(pack=>`<button type="button" class="pp-catalog-tile" data-pack-tone="${pack.color}" ${account?`data-action="drop-pack-select" data-choice="${pack.id}"`:`data-pack="${pack.id}"`} ${busy?'disabled':''}>
- <span class="pp-catalog-icon"><i data-lucide="mail" aria-hidden="true"></i></span>
+ <span class="pp-catalog-icon" aria-hidden="true"></span>
  <strong>${pack.shortName}</strong><span class="pp-catalog-price">${packPrice(pack,state)}</span>
  </button>`).join('')}</div>`;
 }
@@ -70,7 +70,7 @@ export function packDetail(pack,state,account,busy=false){
  const label=busy?'Abriendo…':used?'Ya recogido':gift?'Abrir regalo':'Abrir';
  return `<section class="pp-shop-description pp-pack-detail">
  <button type="button" class="pp-back pp-pack-back" data-action="${back}" ${busy?'disabled':''}><i data-lucide="arrow-left" aria-hidden="true"></i> Todos los sobres</button>
- <div class="pp-pack-detail-title" data-pack-tone="${pack.color}"><span class="pp-catalog-icon"><i data-lucide="mail" aria-hidden="true"></i></span>
+ <div class="pp-pack-detail-title" data-pack-tone="${pack.color}"><span class="pp-catalog-icon" aria-hidden="true"></span>
  <div><h2 tabindex="-1">${pack.name}</h2><p>${pack.guarantee}</p></div></div>
  ${packOdds(pack)}
  <div class="pp-pack-checkout"><p><i data-lucide="coins" aria-hidden="true"></i> <strong>${packPrice(pack,state)}</strong></p>
