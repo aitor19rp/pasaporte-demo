@@ -1,7 +1,7 @@
-import {PACKS,PLACES,RARITIES,purchasedPack} from './data.js?v=32';
-import {cardKey,CRAFT_COST,parseCard,VISIT_CYCLE,visitReward} from './game.js?v=32';
+import {PACKS,PLACES,RARITIES,purchasedPack} from './data.js?v=33';
+import {cardKey,CRAFT_COST,parseCard,VISIT_CYCLE,visitReward} from './game.js?v=33';
 
-import {packOdds,exactBalance} from './ui.js?v=32';
+import {packCatalog,packDetail} from './ui.js?v=33';
 
 export function renderAccountPacks({state,selected,busy,renderCard,renderPack,renderBack,animateReveal}){
  const pending=state.pendingPack;
@@ -25,15 +25,8 @@ export function renderAccountPacks({state,selected,busy,renderCard,renderPack,re
     button(pending.index+1<pending.cards.length?'Siguiente carta':pending.cards.length===1?'Ver mi carta':'Ver las tres cartas','next'):'');
 
  }
- const pack=PACKS.find(item=>item.id===selected)??PACKS[1];
- const used=pack.id==='welcome'&&state.welcomeUsed;
- const ticket=pack.id==='expedition'&&state.expeditionTickets>0;
- const canBuy=!used&&(ticket||state.coins>=pack.cost);
- const choices=PACKS.map(item=>'<button type="button" data-action="drop-pack-select" data-choice="'+item.id+
-  '" aria-pressed="'+(item===pack)+'"'+(busy?' disabled':'')+'>'+item.shortName+
-  '<span>'+(item.id==='expedition'&&state.expeditionTickets?state.expeditionTickets+' de regalo':item.cost?exactBalance(item.cost)+' monedas':'Gratis')+'</span></button>').join('');
- return '<div class="pp-pack-options" role="group" aria-label="Elegir sobre de la cuenta">'+choices+'</div>'+
-  '<div class="pp-pack-area">'+renderPack(pack.id)+'</div><h3>'+pack.name+'</h3><p>'+pack.guarantee+'.</p>'+packOdds(pack)+button(used?'Ya recogido':ticket?'Abrir regalo de la cuenta':'Abrir sobre de la cuenta','buy',busy||!canBuy);
+ const pack=PACKS.find(item=>item.id===selected);
+ return pack?packDetail(pack,state,true,busy):packCatalog(state,true,busy);
 }
 
 export function renderAccountCollection({state,renderCard,busy,rarityFilter,onlyHolo}){

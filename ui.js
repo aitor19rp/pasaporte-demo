@@ -1,14 +1,51 @@
-import {RARITIES,HOLO_CHANCE} from './data.js?v=32';
+import {RARITIES,HOLO_CHANCE,PACKS} from './data.js?v=33';
 
 const percent=new Intl.NumberFormat('es-ES',{style:'percent',maximumFractionDigits:2});
 export const pct=points=>percent.format(points/10000);
 
 export function packOdds(pack){
- return `<table class="pp-odds">
+ const entries=RARITIES.map((rarity,index)=>({rarity,weight:pack.odds[index]})).filter(entry=>entry.weight>0);
+ return `<section class="pp-pack-odds">
+ <div class="pp-odds-bar" aria-hidden="true">${entries.map(({rarity,weight})=>`<span style="--weight:${weight};--rarity-color:${rarity.color}"></span>`).join('')}</div>
+ <table class="pp-odds">
  <caption>Probabilidades · 1 carta por sobre</caption>
- <thead><tr><th scope="col">Rareza</th><th scope="col">Probabilidad</th></tr></thead>
- <tbody>${RARITIES.map((rarity,index)=>`<tr><th scope="row">${rarity.name}</th><td>${pct(pack.odds[index])}</td></tr>`).join('')}</tbody>
- </table><p class="pp-hint">Acabado holográfico: ${percent.format(HOLO_CHANCE)} · Normal: ${percent.format(1-HOLO_CHANCE)}. El acabado se sortea por separado.</p>`;
+ <thead class="pp-sr"><tr><th scope="col">Rareza</th><th scope="col">Probabilidad</th></tr></thead>
+ <tbody>${entries.map(({rarity,weight})=>`<tr><th scope="row"><span class="pp-odds-dot" style="--rarity-color:${rarity.color}" aria-hidden="true"></span>${rarity.name}</th><td>${pct(weight)}</td></tr>`).join('')}</tbody>
+ </table><p class="pp-pack-finish"><span>Acabado holográfico: <strong>${percent.format(HOLO_CHANCE)}</strong></span><span>Normal: ${percent.format(1-HOLO_CHANCE)}</span></p>
+ </section>`;
+}
+
+function packPrice(pack,state){
+ if(pack.id==='welcome')return state.welcomeUsed?'Recogido':'Gratis';
+ if(pack.id==='expedition'&&state.expeditionTickets)return state.expeditionTickets+' de regalo';
+ return exactBalance(pack.cost)+' monedas';
+}
+
+export function packCatalog(state,account,busy=false){
+ return `<div class="pp-pack-options pp-pack-catalog" role="group" aria-label="Elegir sobre${account?' de la cuenta':''}">
+ ${PACKS.map(pack=>`<button type="button" class="pp-catalog-tile" data-pack-tone="${pack.color}" ${account?`data-action="drop-pack-select" data-choice="${pack.id}"`:`data-pack="${pack.id}"`} ${busy?'disabled':''}>
+ <span class="pp-catalog-icon"><i data-lucide="mail" aria-hidden="true"></i></span>
+ <strong>${pack.shortName}</strong><span class="pp-catalog-price">${packPrice(pack,state)}</span>
+ </button>`).join('')}</div>`;
+}
+
+export function packDetail(pack,state,account,busy=false){
+ const used=pack.id==='welcome'&&state.welcomeUsed;
+ const gift=pack.id==='expedition'&&state.expeditionTickets>0;
+ const missing=used||gift?0:Math.max(0,pack.cost-state.coins);
+ const back=account?'drop-pack-back':'pack-back';
+ const buy=account?'drop-pack-buy':'buy-pack';
+ const label=used?'Ya recogido':gift?(account?'Abrir regalo de la cuenta':'Abrir regalo · Gran expedición'):
+  account?'Abrir sobre de la cuenta':pack.cost?'Abrir sobre':'Abrir sobre de bienvenida';
+ return `<section class="pp-shop-description pp-pack-detail">
+ <button type="button" class="pp-back pp-pack-back" data-action="${back}" ${busy?'disabled':''}><i data-lucide="arrow-left" aria-hidden="true"></i> Todos los sobres</button>
+ <div class="pp-pack-detail-title" data-pack-tone="${pack.color}"><span class="pp-catalog-icon"><i data-lucide="mail" aria-hidden="true"></i></span>
+ <div><h2 tabindex="-1">${pack.name}</h2><p>${pack.guarantee}</p></div></div>
+ ${packOdds(pack)}
+ <div class="pp-pack-checkout"><p><i data-lucide="coins" aria-hidden="true"></i> <strong>${packPrice(pack,state)}</strong></p>
+ <button type="button" class="pp-button pp-button-full" data-action="${buy}" ${busy||used||missing?'disabled':''}>${label}</button>
+ ${missing?`<p class="pp-hint">Te faltan ${exactBalance(missing)} monedas.</p><button type="button" class="pp-button pp-button-secondary pp-button-full" data-action="games">Ir a Juegos</button>`:''}</div>
+ </section>`;
 }
 
 const exact=new Intl.NumberFormat('es-ES',{maximumFractionDigits:0});

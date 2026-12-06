@@ -12,7 +12,7 @@ export const RARITIES = [
 export const BASE_ODDS=[6200,1600,1100,550,340,170,40];
 export const RARE_SLOT_ODDS=[0,0,7700,1300,650,300,50];
 export const EPIC_SLOT_ODDS=[0,0,0,0,9000,900,100];
-const LEGENDARY_SLOT_ODDS=[0,0,0,0,0,9500,500];
+const LEGENDARY_SLOT_ODDS=[0,0,0,0,0,9800,200];
 export const HOLO_CHANCE=0.001;
 export const PLACES=[
   {id:'paris',rarity:'common',name:'Torre Eiffel',city:'París',country:'Francia',continent:'Europa',year:'1889',number:'001',art:'assets/art-paris.jpg',photo:'assets/photo-paris.jpg',fact:'Nació para la Exposición Universal de 1889. Su silueta de hierro se convirtió en uno de los grandes símbolos de París.'},

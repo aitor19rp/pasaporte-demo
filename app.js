@@ -1,8 +1,8 @@
-import {PLACES,EDITION_COUNT,RARITIES,PACKS,purchasedPack} from './data.js?v=32';
-import {STORAGE_KEY,CRAFT_COST,initialState,restoreState,parseCard,cardKey,buyPack,claimPack,craftRare,dayInMadrid,triviaLifeStatus,startTrivia,spendGameLife,triviaMultiplier,comparisonMultiplier,awardTriviaAnswer,awardComparisonAnswer,recordVisit,visitReward,duplicateExchangePreview,exchangeDuplicates} from './game.js?v=32';
+import {PLACES,EDITION_COUNT,RARITIES,PACKS,purchasedPack} from './data.js?v=33';
+import {STORAGE_KEY,CRAFT_COST,initialState,restoreState,parseCard,cardKey,buyPack,claimPack,craftRare,dayInMadrid,triviaLifeStatus,startTrivia,spendGameLife,triviaMultiplier,comparisonMultiplier,awardTriviaAnswer,awardComparisonAnswer,recordVisit,visitReward,duplicateExchangePreview,exchangeDuplicates} from './game.js?v=33';
 import {nextComparison} from './comparisons.js?v=18';
-import {formatBalance,exactBalance,packOdds,pct,gamesHub,gameLaunch,gameScore,gameResult,lifeAvailability,lifeRefill,quizAutoAdvanceEnabled,scheduleQuizAdvance} from './ui.js?v=32';
-import {createDropPanel} from './drop-preview.js?v=32';
+import {formatBalance,exactBalance,packOdds,packCatalog,packDetail,pct,gamesHub,gameLaunch,gameScore,gameResult,lifeAvailability,lifeRefill,quizAutoAdvanceEnabled,scheduleQuizAdvance} from './ui.js?v=33';
+import {createDropPanel} from './drop-preview.js?v=33';
 
 const root=document.getElementById('pasaporte-preview');
 const main=document.getElementById('pp-main');
@@ -18,7 +18,7 @@ try{
 }catch{}
 let state=raw?restoreState(raw):initialState();
 let route=['explorar','juegos','coleccion','sobres'].includes(raw?.route)?raw.route:'explorar';
-let packChoice=state.welcomeUsed?'wander':'welcome';
+let packChoice=null;
 let rarityFilter='all',onlyHolo=false,round=null,tearing=false,focusReturn=null;
 const icon=name=>`<i data-lucide="${name}" aria-hidden="true"></i>`;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -80,14 +80,9 @@ function gamesPage(){
  });
 }
 function packs(){
- if(dropPanel.account())return '<h1>Sobres.</h1><div id="pp-drop-preview"></div>';
- const p=PACKS.find(p=>p.id===packChoice);const used=p.id==='welcome'&&state.welcomeUsed;const ticket=p.id==='expedition'&&state.expeditionTickets>0;const canBuy=!used&&(ticket||state.coins>=p.cost);
- return `<p class="pp-kicker">La mejor parte empieza aquí</p><h1>Rompe el sello.<br>Descubre el mundo.</h1><div class="pp-shop-layout"><div class="pp-pack-options" role="group" aria-label="Elegir sobre">${PACKS.map(p=>`<button type="button" data-pack="${p.id}" aria-pressed="${p.id===packChoice}">${p.shortName}<span>${p.id==='expedition'&&state.expeditionTickets?`${state.expeditionTickets} de regalo`:p.cost?`${exactBalance(p.cost)} monedas`:state.welcomeUsed?'Recogido':'Gratis'}</span></button>`).join('')}</div>
- <div class="pp-pack-area pp-shop-art">${packArt(p)}</div><div class="pp-pack-bottom pp-shop-description"><h2>${p.name}</h2><p>${p.subtitle}<br><strong>${p.guarantee}</strong></p>
- ${packOdds(p)}
- <button type="button" class="pp-button pp-button-full" data-action="buy-pack" ${canBuy?'':'disabled'}>${used?'Ya recogido':ticket?'Abrir regalo · Gran expedición':p.cost?'Abrir sobre · '+icon('coins')+' '+exactBalance(p.cost):'Abrir sobre de bienvenida'}</button>
- ${!canBuy&&!used?`<p class="pp-hint">Te faltan ${exactBalance(p.cost-state.coins)} monedas.</p>${button('Ir a Juegos','games','pp-button-secondary pp-button-full')}`:''}
- <p class="pp-hint">Guarda las repetidas y canjéalas por millas cuando quieras.</p></div></div><div id="pp-drop-preview"></div>`;
+ if(dropPanel.account())return '<h1>Sobres</h1><div id="pp-drop-preview"></div>';
+ const pack=PACKS.find(item=>item.id===packChoice);
+ return '<h1>Sobres</h1>'+(pack?packDetail(pack,state,false):packCatalog(state,false)+'<div id="pp-drop-preview"></div>');
 }
 function collection(){
  if(dropPanel.account())return '<h1>Mi pasaporte.</h1><div id="pp-drop-preview" data-location="collection"></div>';
@@ -174,7 +169,7 @@ function render(){
  main.innerHTML=state.pendingPack?opening():round?quiz():route==='sobres'?packs():route==='coleccion'?collection():route==='juegos'?gamesPage():home();dropPanel.render();icons();
 }
 function resetScroll(){window.scrollTo({top:0,behavior:'instant'});}
-function navigate(next){if(state.pendingPack)return;route=next;round=null;if(modal.open)modal.close();render();persist();resetScroll();if(next==='sobres'||next==='coleccion'||next==='juegos')void dropPanel.refresh();}
+function navigate(next){if(state.pendingPack)return;packChoice=null;dropPanel.resetPackSelection();route=next;round=null;if(modal.open)modal.close();render();persist();resetScroll();if(next==='sobres'||next==='coleccion'||next==='juegos')void dropPanel.refresh();}
 function openModal(title,content,trigger){focusReturn=trigger||document.activeElement;modal.innerHTML=`<div class="pp-modal-head"><h2>${title}</h2><button type="button" class="pp-modal-close" data-action="close-modal" aria-label="Cerrar">${icon('x')}</button></div>${content}`;if(!modal.open)modal.showModal();icons();}
 function gameIntro(mode,trigger){
  const account=dropPanel.account();
@@ -221,7 +216,7 @@ root.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b||!root.contains(b)||b.disabled)return;
  try{
   if(b.dataset.tab){navigate(b.dataset.tab);return;}
-  if(b.dataset.pack){packChoice=b.dataset.pack;render();return;}
+  if(b.dataset.pack){packChoice=b.dataset.pack;render();resetScroll();main.querySelector('.pp-pack-detail h2').focus({preventScroll:true});return;}
   if(b.dataset.numberedCard){
    const numbered=dropPanel.numberedCard(b.dataset.numberedCard);
    if(numbered)cardDialog(numbered.key,numbered.edition,b);
@@ -255,7 +250,8 @@ root.addEventListener('click',e=>{
   switch(b.dataset.action){
    case 'home':navigate('explorar');break;
    case 'games':navigate('juegos');break;
-   case 'packs':if(!state.welcomeUsed)packChoice='welcome';navigate('sobres');break;
+   case 'packs':navigate('sobres');break;
+   case 'pack-back':{const previous=packChoice;packChoice=null;render();main.querySelector(`[data-pack="${previous}"]`)?.focus();break;}
    case 'close-modal':modal.close();break;
    case 'game-intro':gameIntro(b.dataset.choice,b);break;
    case 'odds':oddsDialog(b.dataset.packId||packChoice);break;
@@ -269,6 +265,7 @@ root.addEventListener('click',e=>{
    case 'drop-account-logout':
    case 'drop-account-cancel':dropPanel.accountAction(b.dataset.action);break;
    case 'drop-pack-select':
+   case 'drop-pack-back':
    case 'drop-pack-buy':
    case 'drop-pack-tear':
    case 'drop-pack-reveal':
@@ -291,7 +288,7 @@ root.addEventListener('click',e=>{
    case 'drop-trivia-answer':
    case 'drop-trivia-next':
    case 'drop-trivia-exit':void dropPanel.play(b.dataset.action,b.dataset.choice);break;
-   case 'buy-pack':state=buyPack(state,packChoice);round=null;persist();render();resetScroll();announce('Sobre adquirido. Tu carta está lista para descubrir.');break;
+   case 'buy-pack':state=buyPack(state,packChoice);packChoice=null;round=null;persist();render();resetScroll();announce('Sobre adquirido. Tu carta está lista para descubrir.');break;
    case 'tear-pack':if(tearing)return;tearing=true;render();setTimeout(()=>{tearing=false;if(state.pendingPack){state.pendingPack.stage='cards';persist();render();resetScroll();announce('Sello abierto. Revela tu primera carta.');}},matchMedia('(prefers-reduced-motion: reduce)').matches?0:650);break;
    case 'reveal-card':{
     const p=state.pendingPack;if(!p||p.stage!=='cards'||p.revealed)return;p.revealed=true;persist();const c=parseCard(p.cards[p.index].key);const flip=main.querySelector('.pp-flip');flip.classList.add('is-revealed');flip.disabled=true;flip.setAttribute('aria-label',`${c.place.name}, ${c.rarity.name}`);flip.querySelector('.pp-card-front').setAttribute('aria-hidden','false');flip.querySelector('.pp-card-back').setAttribute('aria-hidden','true');main.querySelector('h1').textContent=c.rarity.rank>=5?'Un hallazgo extraordinario.':'Una nueva historia.';document.getElementById('pp-reveal-controls').innerHTML=revealControls(p.cards[p.index],p);icons();main.querySelector('[data-action="next-card"]').focus({preventScroll:true});announce(`${c.rarity.name}: ${c.place.name}${c.finish==='holo'?', holográfica':''}.`);break;
