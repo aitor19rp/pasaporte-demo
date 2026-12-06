@@ -1,8 +1,8 @@
 import {PLACES,EDITION_COUNT,RARITIES,PACKS} from './data.js?v=8';
 import {STORAGE_KEY,CRAFT_COST,initialState,restoreState,parseCard,cardKey,buyPack,claimPack,craftRare,dayInMadrid,triviaLifeStatus,startTrivia,spendGameLife,triviaMultiplier,comparisonMultiplier,awardTriviaAnswer,awardComparisonAnswer,recordVisit,visitReward,duplicateExchangePreview,exchangeDuplicates} from './game.js?v=25';
 import {nextComparison} from './comparisons.js?v=18';
-import {formatBalance,exactBalance,packOdds,pct,gamesHub,gameScore,gameResult,lifeAvailability,lifeRefill,quizAutoAdvanceEnabled,scheduleQuizAdvance} from './ui.js?v=25';
-import {createDropPanel} from './drop-preview.js?v=25';
+import {formatBalance,exactBalance,packOdds,pct,gamesHub,gameScore,gameResult,lifeAvailability,lifeRefill,quizAutoAdvanceEnabled,scheduleQuizAdvance} from './ui.js?v=26';
+import {createDropPanel} from './drop-preview.js?v=26';
 
 const root=document.getElementById('pasaporte-preview');
 const main=document.getElementById('pp-main');
@@ -134,9 +134,8 @@ function quiz(){
  if(round.finished&&!round.reviewingMiss){
   const question=round.questions[round.index];
   const missed=round.selected!==question.correct;
-  const detail=(missed?`<p class="pp-subtitle">La respuesta correcta era <strong>${question.answers[question.correct]}</strong>.</p>`:'')+
-   (!isTrivia?comparison(question,true):'');
-  return gameResult({score:round.score,reward:round.reward,best:state.gameBests[round.mode],detail,
+  const answerDetail=missed?`<p class="pp-subtitle">La respuesta correcta era <strong>${question.answers[question.correct]}</strong>.</p>`+(!isTrivia?comparison(question,true):`<p>${question.fact}</p>`):'';
+  return gameResult({score:round.score,reward:round.reward,best:state.gameBests[round.mode],answerDetail,
    actions:replayEntry(round.mode)+button('Volver a Juegos','games','pp-button-secondary pp-button-full'),
   });
  }

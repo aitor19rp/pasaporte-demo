@@ -1,5 +1,5 @@
 import {triviaMultiplier,comparisonMultiplier} from './game.js?v=25';
-import {gamesHub,gameScore,gameResult,quizAutoAdvanceEnabled,scheduleQuizAdvance} from './ui.js?v=25';
+import {gamesHub,gameScore,gameResult,quizAutoAdvanceEnabled,scheduleQuizAdvance} from './ui.js?v=26';
 import {renderAccountCollection,renderAccountDaily,renderAccountPacks} from './account-packs.js?v=9';
 
 const endpoint='./api/limited-drop';
@@ -128,11 +128,11 @@ export function createDropPanel({escape,renderCard,renderFallbackName,findPlace,
   }else if(round.finished){
    const feedback=round.feedback;
    const missed=feedback&&feedback.selected!==feedback.correct;
-   const detail=(missed?'<p class="pp-subtitle">La respuesta correcta era <strong>'+escape(feedback.answers[feedback.correct])+'</strong>.</p>':'')+
-    (feedback?.comparison?comparison(feedback.comparison):'')+
-    (legacyDaily&&!missed&&!round.reward?'<p>Ya has cobrado el premio de este reto diario.</p>':'');
+   const answerDetail=missed?'<p class="pp-subtitle">La respuesta correcta era <strong>'+escape(feedback.answers[feedback.correct])+'</strong>.</p>'+
+    (feedback.comparison?comparison(feedback.comparison):'<p>'+escape(feedback.fact)+'</p>'):'';
+   const detail=(legacyDaily&&!missed&&!round.reward?'<p>Ya has cobrado el premio de este reto diario.</p>':'');
    content=gameResult({title:legacyDaily&&!missed?'Reto completado':'Fin de la partida',score:round.score,
-    reward:round.reward,best:bests?.[round.mode],detail,
+    reward:round.reward,best:bests?.[round.mode],detail,answerDetail,
     actions:action('Volver a jugar',start,{disabled:busy||!triviaLives.count})+
      action('Volver a Juegos','drop-trivia-exit',{disabled:busy}),
    });

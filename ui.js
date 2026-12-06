@@ -57,13 +57,14 @@ export function gameScore(reward,score,multiplier){
  </dl>`;
 }
 
-export function gameResult({title='Fin de la partida',score,reward,best,detail='',actions}){
+export function gameResult({title='Fin de la partida',score,reward,best,detail='',answerDetail='',actions}){
  return `<section class="pp-result" aria-label="Resultado de la partida">
  <div class="pp-result-icon"><i data-lucide="flag" width="18" height="18" aria-hidden="true"></i></div>
  <h1 tabindex="-1">${title}</h1>
  <div class="pp-score" data-game-result="score">${exactBalance(score)}</div>
  <p class="pp-subtitle">Aciertos consecutivos · Récord personal ${exactBalance(best)}</p>
  <div class="pp-result-reward" data-game-result="coins">+${exactBalance(reward)} monedas ganadas</div>
+ ${answerDetail?`<details class="pp-result-answer"><summary>Ver respuesta</summary>${answerDetail}</details>`:''}
  ${detail}${actions}
  </section>`;
 }
