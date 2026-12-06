@@ -1,8 +1,8 @@
 import {PLACES,EDITION_COUNT,RARITIES,PACKS} from './data.js?v=8';
-import {STORAGE_KEY,CRAFT_COST,initialState,restoreState,parseCard,cardKey,buyPack,claimPack,craftRare,dayInMadrid,triviaLifeStatus,startTrivia,spendGameLife,triviaMultiplier,comparisonMultiplier,awardTriviaAnswer,awardComparisonAnswer,recordVisit,visitReward,duplicateExchangePreview,exchangeDuplicates} from './game.js?v=28';
+import {STORAGE_KEY,CRAFT_COST,initialState,restoreState,parseCard,cardKey,buyPack,claimPack,craftRare,dayInMadrid,triviaLifeStatus,startTrivia,spendGameLife,triviaMultiplier,comparisonMultiplier,awardTriviaAnswer,awardComparisonAnswer,recordVisit,visitReward,duplicateExchangePreview,exchangeDuplicates} from './game.js?v=30';
 import {nextComparison} from './comparisons.js?v=18';
 import {formatBalance,exactBalance,packOdds,pct,gamesHub,gameLaunch,gameScore,gameResult,lifeAvailability,lifeRefill,quizAutoAdvanceEnabled,scheduleQuizAdvance} from './ui.js?v=29';
-import {createDropPanel} from './drop-preview.js?v=29';
+import {createDropPanel} from './drop-preview.js?v=30';
 
 const root=document.getElementById('pasaporte-preview');
 const main=document.getElementById('pp-main');

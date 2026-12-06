@@ -1,4 +1,4 @@
-import {triviaMultiplier,comparisonMultiplier} from './game.js?v=28';
+import {triviaMultiplier,comparisonMultiplier} from './game.js?v=30';
 import {gamesHub,gameLaunch,gameScore,gameResult,quizAutoAdvanceEnabled,scheduleQuizAdvance} from './ui.js?v=29';
 import {renderAccountCollection,renderAccountDaily,renderAccountPacks} from './account-packs.js?v=9';
 
