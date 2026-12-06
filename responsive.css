@@ -1,7 +1,7 @@
 /* Web-first layout: edge-to-edge on phones, wider compositions on large screens. */
 html{min-width:320px;scroll-padding-top:88px}
 body{min-height:100vh;min-height:100svh}
-#pasaporte-preview{--pp-header-height:72px;--pp-nav-height:48px;padding:0;min-height:100vh;min-height:100svh}
+#pasaporte-preview{--pp-header-height:72px;--pp-nav-height:54px;padding:0;min-height:100vh;min-height:100svh}
 #pasaporte-preview *{min-width:0}
 #pasaporte-preview .pp-app{display:flex;flex-direction:column;width:100%;max-width:1120px;min-height:100vh;min-height:100svh;margin:0 auto;padding-bottom:calc(var(--pp-nav-height) + env(safe-area-inset-bottom,0px));overflow:visible;border:0;border-radius:0;box-shadow:none}
 #pasaporte-preview .pp-header{order:0;position:sticky;top:0;z-index:20;min-height:calc(var(--pp-header-height) + env(safe-area-inset-top,0px));padding:calc(14px + env(safe-area-inset-top,0px)) max(18px,env(safe-area-inset-right,0px)) 14px max(18px,env(safe-area-inset-left,0px));background:var(--pp-bg);border-bottom:1px solid var(--pp-line);gap:10px}
@@ -10,14 +10,13 @@ body{min-height:100vh;min-height:100svh}
 #pasaporte-preview .pp-balances{flex-shrink:0;gap:6px}
 #pasaporte-preview .pp-wallet,#pasaporte-preview .pp-miles{white-space:nowrap;font-size:12px;padding:8px;gap:5px}
 #pasaporte-preview #pp-main{order:1;flex:1;min-height:0;width:100%;padding:25px max(18px,env(safe-area-inset-right,0px)) 30px max(18px,env(safe-area-inset-left,0px));scroll-margin-top:88px}
-#pasaporte-preview .pp-nav{order:2;position:fixed;z-index:30;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:1120px;min-height:calc(var(--pp-nav-height) + env(safe-area-inset-bottom,0px));padding:1px max(8px,env(safe-area-inset-right,0px)) calc(1px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px));align-items:center;background:var(--pp-paper);box-shadow:0 -5px 22px #12372f0a}
-#pasaporte-preview .pp-navitem{flex-direction:row;min-height:44px;padding:2px;font-size:12px;gap:4px}
-#pasaporte-preview .pp-navitem svg{flex-shrink:0;width:16px;height:16px}
-
-@media(max-width:899px){
- #pasaporte-preview[data-view='quiz']{--pp-nav-height:0px}
- #pasaporte-preview[data-view='quiz'] .pp-nav{display:none}
-}
+#pasaporte-preview .pp-nav{order:2;position:fixed;z-index:30;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:1120px;min-height:calc(var(--pp-nav-height) + env(safe-area-inset-bottom,0px));padding:4px max(8px,env(safe-area-inset-right,0px)) calc(4px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px));align-items:center;background:var(--pp-paper);box-shadow:0 -4px 18px #1b24300d}
+#pasaporte-preview .pp-navitem{position:relative;min-height:44px;padding:4px 2px 3px;font-size:11px;gap:3px;line-height:1.15}
+#pasaporte-preview .pp-navitem svg{flex-shrink:0;width:17px;height:17px}
+#pasaporte-preview .pp-navitem[aria-current="page"]{color:var(--pp-accent);background:var(--pp-bg);font-weight:750}
+#pasaporte-preview .pp-navitem[aria-current="page"]::before{content:"";position:absolute;inset:0 auto auto;width:15px;height:2px;border-radius:4px;background:var(--pp-action)}
+#pasaporte-preview[data-view='quiz']{--pp-nav-height:0px}
+#pasaporte-preview[data-view='quiz'] .pp-nav{display:none}
 #pasaporte-preview .pp-prototype{order:3;padding:12px 18px 16px;background:var(--pp-bg);line-height:1.7}
 #pasaporte-preview button,#pasaporte-preview select,#pasaporte-preview input{touch-action:manipulation}
 #pasaporte-preview button:not(.pp-card-button):not(.pp-flip):not(.pp-brand-button){min-height:44px}
@@ -129,12 +128,10 @@ body{min-height:100vh;min-height:100svh}
 }
 @media(min-width:900px){
  #pasaporte-preview{--pp-header-height:80px;padding:24px}
- #pasaporte-preview .pp-app{min-height:calc(100vh - 48px);min-height:calc(100svh - 48px);padding-bottom:0;border:1px solid var(--pp-line);border-radius:24px;box-shadow:0 20px 60px #12372f0c}
+ #pasaporte-preview .pp-app{min-height:calc(100vh - 48px);min-height:calc(100svh - 48px);border:1px solid var(--pp-line);border-radius:24px;box-shadow:0 20px 60px #12372f0c}
  #pasaporte-preview .pp-header{padding:16px 32px;border-radius:24px 24px 0 0;min-height:80px}
- #pasaporte-preview .pp-nav{order:1;position:sticky;top:80px;bottom:auto;left:auto;transform:none;display:flex;gap:10px;width:auto;max-width:none;min-height:68px;padding:8px 24px;border-top:0;border-bottom:1px solid var(--pp-line);box-shadow:none}
- #pasaporte-preview .pp-navitem{flex-direction:row;gap:9px;padding:12px 18px;min-height:44px;font-size:13px}
- #pasaporte-preview .pp-navitem svg{width:21px;height:21px}
- #pasaporte-preview #pp-main{order:2;padding:30px 32px 35px;scroll-margin-top:164px}
+ #pasaporte-preview .pp-nav{max-width:520px;border:1px solid var(--pp-line);border-bottom:0;border-radius:17px 17px 0 0}
+ #pasaporte-preview #pp-main{padding:30px 32px 35px;scroll-margin-top:96px}
  #pasaporte-preview .pp-prototype{border-radius:0 0 24px 24px}
  #pasaporte-preview .pp-home-layout{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(280px,1fr);align-items:start;gap:32px}
  #pasaporte-preview .pp-home-feature>h1{font-size:52px}
@@ -270,14 +267,24 @@ body{min-height:100vh;min-height:100svh}
 #pasaporte-preview .pp-numbered-card .pp-card-art img{filter:brightness(.77) saturate(.78) hue-rotate(11deg)}
 #pasaporte-preview .pp-card-serial{margin:4px 4px 0;padding:5px 3px;border-top:1px solid #dcd1f378;color:#f0e2ff;text-align:center;font-size:11px;font-weight:700}
 
-#pasaporte-preview .pp-games-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px;margin-top:24px}
-#pasaporte-preview .pp-game-card{overflow:hidden;padding:0}
-#pasaporte-preview .pp-game-card img{display:block;width:100%;height:145px;object-fit:cover}
-#pasaporte-preview .pp-game-card-body{display:grid;align-content:start;gap:12px;padding:18px}
-#pasaporte-preview .pp-game-card-body h2,#pasaporte-preview .pp-game-card-body p{margin:0}
-@media(max-width:410px){
- #pasaporte-preview .pp-navitem{font-size:11px;gap:3px}
- #pasaporte-preview .pp-navitem svg{width:13px;height:13px}
+#pasaporte-preview[data-view='juegos'] #pp-main{max-width:760px;margin-inline:auto}
+#pasaporte-preview[data-view='juegos'] .pp-drop-trivia{margin:0;padding:0;border:0}
+#pasaporte-preview .pp-games-lives{display:flex;align-items:center;gap:9px;margin:17px 0 12px;padding:12px;background:var(--pp-soft);border-radius:12px;color:var(--pp-muted);font-size:12px;line-height:1.5}
+#pasaporte-preview .pp-games-lives svg{flex:0 0 17px;color:var(--pp-success)}
+#pasaporte-preview .pp-games-lives strong{color:var(--pp-ink)}
+#pasaporte-preview .pp-games-list{display:grid;gap:10px;margin-bottom:16px}
+#pasaporte-preview .pp-game-card{display:grid;grid-template-columns:38px minmax(0,1fr) auto;align-items:center;gap:10px;padding:12px;background:var(--pp-paper);border:1px solid var(--pp-line);border-radius:14px}
+#pasaporte-preview .pp-game-emblem{display:grid;place-items:center;width:38px;height:38px;border-radius:10px;background:#ffe8df;color:var(--pp-red)}
+#pasaporte-preview .pp-game-emblem-comparison{background:var(--pp-soft);color:#2f635c}
+#pasaporte-preview .pp-game-card-body h2{color:var(--pp-accent);font-size:16px;line-height:1.25}
+#pasaporte-preview .pp-game-card-body p{margin:3px 0 0;color:var(--pp-muted);font-size:12px;line-height:1.4}
+#pasaporte-preview .pp-game-card-body .pp-game-best{margin-top:5px;font-size:11px;color:var(--pp-gold)}
+#pasaporte-preview .pp-game-launch{padding:0 8px;gap:2px;font-size:12px}
+#pasaporte-preview .pp-game-launch svg{width:13px;height:13px}
+@media(min-width:600px){
+ #pasaporte-preview .pp-game-card{grid-template-columns:46px minmax(0,1fr) auto;gap:15px;padding:15px}
+ #pasaporte-preview .pp-game-emblem{width:46px;height:46px}
+ #pasaporte-preview .pp-game-launch{padding-inline:13px}
 }
 
 #pasaporte-preview .pp-leaderboard{list-style:none;padding:0;margin:12px 0}

@@ -1,8 +1,8 @@
 import {PLACES,EDITION_COUNT,RARITIES,PACKS} from './data.js?v=8';
 import {STORAGE_KEY,CRAFT_COST,initialState,restoreState,parseCard,cardKey,buyPack,claimPack,craftRare,dayInMadrid,triviaLifeStatus,startTrivia,spendGameLife,triviaMultiplier,comparisonMultiplier,awardTriviaAnswer,awardComparisonAnswer,recordVisit,visitReward,duplicateExchangePreview,exchangeDuplicates} from './game.js?v=28';
 import {nextComparison} from './comparisons.js?v=18';
-import {formatBalance,exactBalance,packOdds,pct,gamesHub,gameScore,gameResult,lifeAvailability,lifeRefill,quizAutoAdvanceEnabled,scheduleQuizAdvance} from './ui.js?v=26';
-import {createDropPanel} from './drop-preview.js?v=28';
+import {formatBalance,exactBalance,packOdds,pct,gamesHub,gameLaunch,gameScore,gameResult,lifeAvailability,lifeRefill,quizAutoAdvanceEnabled,scheduleQuizAdvance} from './ui.js?v=29';
+import {createDropPanel} from './drop-preview.js?v=29';
 
 const root=document.getElementById('pasaporte-preview');
 const main=document.getElementById('pp-main');
@@ -75,8 +75,8 @@ function gamesPage(){
  if(account)return heading+'<div id="pp-drop-preview" data-location="games"></div>';
  const {count,nextAt}=triviaLifeStatus(state);
  return heading+gamesHub({lives:count,nextAt,bests:state.gameBests,
-  trivia:button('Jugar Trivia','game-intro','pp-button-full','data-choice="trivia"'),
-  comparison:button('Jugar Mayor o menor','game-intro','pp-button-full','data-choice="comparison"'),
+  trivia:gameLaunch('trivia'),
+  comparison:gameLaunch('comparison'),
  });
 }
 function packs(){

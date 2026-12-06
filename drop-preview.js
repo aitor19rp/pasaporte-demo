@@ -1,5 +1,5 @@
 import {triviaMultiplier,comparisonMultiplier} from './game.js?v=28';
-import {gamesHub,gameScore,gameResult,quizAutoAdvanceEnabled,scheduleQuizAdvance} from './ui.js?v=26';
+import {gamesHub,gameLaunch,gameScore,gameResult,quizAutoAdvanceEnabled,scheduleQuizAdvance} from './ui.js?v=29';
 import {renderAccountCollection,renderAccountDaily,renderAccountPacks} from './account-packs.js?v=9';
 
 const endpoint='./api/limited-drop';
@@ -107,10 +107,8 @@ export function createDropPanel({escape,renderCard,renderFallbackName,findPlace,
   let content;
   if(!playing){
    const active=round&&!round.finished;
-   const trivia=active?action('Continuar Trivia','drop-trivia-start',{disabled:busy||isComparison}):
-    action('Jugar Trivia','game-intro',{disabled:busy,value:'trivia'});
-   const comparison=active?action('Continuar Mayor o menor','drop-compare-start',{disabled:busy||!isComparison}):
-    action('Jugar Mayor o menor','game-intro',{disabled:busy,value:'comparison'});
+   const trivia=gameLaunch('trivia',{continueGame:active&&!isComparison,disabled:busy||(active&&isComparison)});
+   const comparison=gameLaunch('comparison',{continueGame:active&&isComparison,disabled:busy||(active&&!isComparison)});
    content=gamesHub({lives:triviaLives.count,nextAt:triviaLives.nextAt,bests,trivia,comparison})+renderLeaderboard();
   }else if(reviewingTrivia(round)){
    const {feedback}=round;

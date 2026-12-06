@@ -31,12 +31,24 @@ export function lifeRefill(nextAt,now=Date.now()){
  return ' · Siguiente vida en '+minutes+':'+remainder;
 }
 
+export function gameLaunch(mode,{continueGame=false,disabled=false}={}){
+ const comparison=mode==='comparison';
+ const action=continueGame?(comparison?'drop-compare-start':'drop-trivia-start'):'game-intro';
+ const verb=continueGame?'Continuar':'Jugar';
+ const label=verb+' '+(comparison?'Mayor o menor':'Trivia');
+ return `<button type="button" class="pp-button pp-game-launch" data-action="${action}" data-choice="${mode}" aria-label="${label}" ${disabled?'disabled':''}>
+ <span aria-hidden="true">${verb}</span><i data-lucide="chevron-right" aria-hidden="true"></i></button>`;
+}
+
 export function gamesHub({lives,nextAt,bests,trivia,comparison}){
- return `<p><span data-life-count>${lifeAvailability(lives)}</span><span data-life-refill>${lifeRefill(nextAt)}</span> · Cada partida cuesta una vida.</p><div class="pp-games-grid">
- <article class="pp-drop-panel pp-game-card"><img src="assets/photo-paris.jpg" alt=""><div class="pp-game-card-body">
- <h2>Trivia de viajes</h2><p>Récord personal: <strong>${bests?.trivia??0}</strong></p><p>Gana monedas por acierto y aumenta el multiplicador con tu racha. Un fallo acaba la partida.</p>${trivia}</div></article>
- <article class="pp-drop-panel pp-game-card"><img src="assets/art-rio.jpg" alt=""><div class="pp-game-card-body">
- <h2>Mayor o menor</h2><p>Récord personal: <strong>${bests?.comparison??0}</strong></p><p>Compara alturas y fechas, encadena aciertos y gana monedas por cada acierto. Un fallo acaba la partida.</p>${comparison}</div></article>
+ return `<p class="pp-games-lives"><i data-lucide="heart" aria-hidden="true"></i><span><strong data-life-count>${lifeAvailability(lives)}</strong><span data-life-refill>${lifeRefill(nextAt)}</span> · Cada partida cuesta una vida.</span></p>
+ <div class="pp-games-list">
+ <article class="pp-game-card">
+ <span class="pp-game-emblem"><i data-lucide="brain" aria-hidden="true"></i></span>
+ <div class="pp-game-card-body"><h2>Trivia de viajes</h2><p>Pon a prueba lo que sabes del mundo.</p><p class="pp-game-best">Récord personal: <strong>${bests?.trivia??0}</strong></p></div>${trivia}</article>
+ <article class="pp-game-card">
+ <span class="pp-game-emblem pp-game-emblem-comparison"><i data-lucide="arrow-up-down" aria-hidden="true"></i></span>
+ <div class="pp-game-card-body"><h2>Mayor o menor</h2><p>Compara alturas y fechas de distintos destinos.</p><p class="pp-game-best">Récord personal: <strong>${bests?.comparison??0}</strong></p></div>${comparison}</article>
  </div>`;
 }
 
