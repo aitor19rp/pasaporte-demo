@@ -1,4 +1,4 @@
-import {holoMotionControl} from './holo-motion.js?v=2';
+import {holoMotionControl} from './holo-motion.js?v=3';
 import {PACKS,PLACES,RARITIES,purchasedPack} from './data.js?v=46';
 import {cardKey,CRAFT_COST,parseCard,VISIT_CYCLE,visitReward} from './game.js?v=46';
 

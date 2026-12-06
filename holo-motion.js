@@ -1,9 +1,21 @@
 const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
-let permission;
+const promptKey='pasaporte:holo-motion-prompt-shown';
+let promptShown=false;
+
+function showPermissionOnce(){
+ if(promptShown||reducedMotion.matches||!matchMedia('(any-pointer: coarse)').matches||
+    typeof window.DeviceOrientationEvent?.requestPermission!=='function')return false;
+ promptShown=true;
+ try{
+  if(localStorage.getItem(promptKey))return false;
+  localStorage.setItem(promptKey,'1');
+ }catch{}
+ return true;
+}
 
 export function holoMotionControl(finish){
  if(finish!=='holo')return '';
- const canRequest=!permission&&typeof window.DeviceOrientationEvent?.requestPermission==='function';
+ const canRequest=showPermissionOnce();
  return `<div class="pp-holo-motion-control">
  <p>Desliza el dedo sobre la carta para mover el brillo.</p>
  ${canRequest?`<button type="button" class="pp-button pp-button-secondary" data-holo-permission>Activar brillo al inclinar</button>
@@ -70,6 +82,7 @@ export function installHoloMotion(root){
   if(!button||reducedMotion.matches)return;
   button.disabled=true;
   const status=button.parentElement.querySelector('[data-holo-permission-status]');
+  let permission;
   try{
    permission=await window.DeviceOrientationEvent.requestPermission();
   }catch{
