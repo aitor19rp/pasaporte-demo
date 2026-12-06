@@ -1,9 +1,9 @@
 import {PACKS,PLACES,RARITIES,purchasedPack} from './data.js?v=33';
 import {cardKey,CRAFT_COST,parseCard,VISIT_CYCLE,visitReward} from './game.js?v=33';
 
-import {packCatalog,packDetail} from './ui.js?v=33';
+import {packCatalog,packDetail,packReel} from './ui.js?v=34';
 
-export function renderAccountPacks({state,selected,busy,renderCard,renderPack,renderBack,animateReveal}){
+export function renderAccountPacks({state,selected,busy,renderCard,renderPack,animateReveal,autoReveal}){
  const pending=state.pendingPack;
  const button=(label,action,disabled=busy)=>'<button type="button" class="pp-button pp-button-full" data-action="drop-pack-'+
   action+'"'+(disabled?' disabled':'')+'>'+label+'</button>';
@@ -11,18 +11,19 @@ export function renderAccountPacks({state,selected,busy,renderCard,renderPack,re
   const name=purchasedPack(pending.packId).name;
   if(pending.stage==='sealed')return '<h3>'+name+'</h3><div class="pp-pack-area">'+renderPack(pending.packId,pending.cards.length)+'</div>'+button('Romper el sello','tear');
   if(pending.stage==='summary')return '<h3>'+(pending.cards.length===1?'Carta del sobre':'Cartas del sobre')+'</h3><div class="pp-drop-cards">'+
-   pending.cards.map(card=>renderCard(card.key)).join('')+'</div>'+button('Guardar y cerrar el sobre','finish');
+   pending.cards.map(card=>renderCard(card.key)).join('')+'</div>'+button('Guardar y cerrar el sobre','finish')+
+   '<button type="button" class="pp-button pp-button-secondary pp-button-full" data-action="drop-pack-finish" data-choice="repeat" '+(busy?'disabled':'')+'>Abrir otro sobre</button>';
   const current=pending.cards[pending.index];
-  const revealed=Boolean(current);
-  const card= revealed?'<div class="pp-flip is-revealed'+(animateReveal?' pp-account-flip-animate':'')+'"><div class="pp-flip-inner">'+
-   '<div class="pp-card-back" aria-hidden="true">'+renderBack()+'</div><div class="pp-card-front">'+renderCard(current.key,false)+'</div></div></div>'
-   :'<button type="button" class="pp-flip" data-action="drop-pack-reveal" aria-label="Revelar carta"'+(busy?' disabled':'')+
-    '><div class="pp-flip-inner"><div class="pp-card-back" aria-hidden="true">'+renderBack()+'</div></div></button>';
-  const reading= current?parseCard(current.key):null;
-  return '<h3>'+name+(pending.cards.length>1?' · Carta '+(pending.index+1)+' de '+pending.cards.length:'')+'</h3>'+card+
-   (reading?'<p role="status">'+reading.place.name+' · '+reading.rarity.name+
-    (reading.finish==='holo'?' · Holográfica':'')+(current.duplicate?' · Repetida':'')+'</p>'+
-    button(pending.index+1<pending.cards.length?'Siguiente carta':pending.cards.length===1?'Ver mi carta':'Ver las tres cartas','next'):'');
+  const title=name+(pending.cards.length>1?' · Carta '+(pending.index+1)+' de '+pending.cards.length:'');
+  if(!current)return '<section class="pp-opening pp-opening-reel"><p class="pp-kicker">'+title+
+   '</p><h2>Tu próximo destino</h2>'+packReel('drop-pack-reveal',{disabled:busy,auto:autoReveal})+'</section>';
+  const reading=parseCard(current.key);
+  return '<section class="pp-opening pp-opening-result'+(animateReveal?' pp-reveal-arrival':'')+'" style="--reveal-tone:'+reading.rarity.color+
+   '"><p class="pp-kicker">'+title+'</p><h2>'+reading.place.name+'</h2>'+
+   '<div class="pp-flip is-revealed"><div class="pp-flip-inner"><div class="pp-card-front">'+renderCard(current.key,false)+'</div></div></div>'+
+   '<p class="pp-reveal-note" role="status">'+reading.rarity.name+(reading.finish==='holo'?' · Holográfica':'')+
+   (current.duplicate?' · Repetida':' · Nueva en tu pasaporte')+'</p>'+
+   button(pending.index+1<pending.cards.length?'Siguiente carta':pending.cards.length===1?'Ver mi carta':'Ver las tres cartas','next')+'</section>';
 
  }
  const pack=PACKS.find(item=>item.id===selected);

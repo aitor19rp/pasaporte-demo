@@ -1,8 +1,8 @@
 import {PLACES,EDITION_COUNT,RARITIES,PACKS,purchasedPack} from './data.js?v=33';
 import {STORAGE_KEY,CRAFT_COST,initialState,restoreState,parseCard,cardKey,buyPack,claimPack,craftRare,dayInMadrid,triviaLifeStatus,startTrivia,spendGameLife,triviaMultiplier,comparisonMultiplier,awardTriviaAnswer,awardComparisonAnswer,recordVisit,visitReward,duplicateExchangePreview,exchangeDuplicates} from './game.js?v=33';
 import {nextComparison} from './comparisons.js?v=18';
-import {formatBalance,exactBalance,packOdds,packCatalog,packDetail,pct,gamesHub,gameLaunch,gameScore,gameResult,lifeAvailability,lifeRefill,quizAutoAdvanceEnabled,scheduleQuizAdvance} from './ui.js?v=33';
-import {createDropPanel} from './drop-preview.js?v=33';
+import {formatBalance,exactBalance,packOdds,packCatalog,packDetail,packReel,pct,gamesHub,gameLaunch,gameScore,gameResult,lifeAvailability,lifeRefill,quizAutoAdvanceEnabled,scheduleQuizAdvance} from './ui.js?v=34';
+import {createDropPanel} from './drop-preview.js?v=34';
 
 const root=document.getElementById('pasaporte-preview');
 const main=document.getElementById('pp-main');
@@ -23,7 +23,7 @@ let rarityFilter='all',onlyHolo=false,round=null,tearing=false,focusReturn=null;
 const icon=name=>`<i data-lucide="${name}" aria-hidden="true"></i>`;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let accountLayout='';
-const dropPanel=createDropPanel({onUpdate:updateAccountUi,enabled:root.hasAttribute('data-drop-preview'),escape:esc,renderCard:(key,small=true,edition=null)=>travelCard(key,{small,edition}),renderFallbackName:key=>parseCard(key).place.name,findPlace:id=>PLACES.find(place=>place.id===id),renderBack:cardBack,renderIcons:icons,renderPack:(id,cardCount)=>packArt(purchasedPack(id),{cardCount})});
+const dropPanel=createDropPanel({onUpdate:updateAccountUi,enabled:root.hasAttribute('data-drop-preview'),escape:esc,renderCard:(key,small=true,edition=null)=>travelCard(key,{small,edition}),renderFallbackName:key=>parseCard(key).place.name,findPlace:id=>PLACES.find(place=>place.id===id),renderIcons:icons,renderPack:(id,cardCount)=>packArt(purchasedPack(id),{cardCount})});
 const button=(text,action,cls='',data='')=>`<button type="button" class="pp-button ${cls}" data-action="${action}" ${data}>${text}</button>`;
 const knownKeys=()=>Object.keys(state.owned).filter(k=>parseCard(k));
 const placesFound=()=>new Set(knownKeys().map(k=>parseCard(k).place.id)).size;
@@ -44,7 +44,6 @@ function travelCard(key,{small=false,sample=false,edition=null}={}){
   ${sample?'<span class="pp-sr">Ejemplo de diseño de carta</span>':''}
  </article>`;
 }
-function cardBack(){return `<span>PASAPORTE</span>${icon('compass')}<strong>El mundo,<br>carta a carta.</strong><span>TOCA PARA DESCUBRIR</span>`;}
 function packArt(pack,{opening=false,cardCount=1}={}){
  return `<div class="pp-pack pp-pack-${pack.color} ${opening?'pp-pack-opening':''} ${tearing?'pp-tearing':''}" aria-hidden="true"><div class="pp-tear-strip">ABRE UN NUEVO DESTINO <span>↗</span></div><span class="pp-pack-label">PASAPORTE · COLECCIÓN I</span>${icon('compass')}<strong>Iconos<br>del mundo</strong><span class="pp-pack-edition">${pack.label}</span><small>${cardCount===1?'1 CARTA ILUSTRADA':cardCount+' CARTAS ILUSTRADAS'}</small></div>`;
 }
@@ -98,18 +97,21 @@ function opening(){
  const pack=purchasedPack(state.pendingPack.packId);const p=state.pendingPack;
  if(p.stage==='sealed')return `<div class="pp-opening"><p class="pp-kicker">Tu expedición está a punto de empezar</p><h1>${p.cards.length===1?'Una carta por descubrir.':'Tres cartas por descubrir.'}</h1><div class="pp-pack-area pp-sealed-area">${packArt(pack,{opening:true,cardCount:p.cards.length})}</div><p class="pp-subtitle">${p.cards.length===1?pack.guarantee:'Sobre adquirido con tres cartas'}.</p>${button(tearing?'Abriendo…':'Romper el sello '+icon('scissors'),'tear-pack','pp-button-full',tearing?'disabled':'')}<p class="pp-hint">${p.payment==='ticket'?'Regalo de tu ruta de 30 días':pack.cost?'Sobre adquirido':'Regalo de bienvenida'}</p></div>`;
  if(p.stage==='summary')return packSummary();
- const result=p.cards[p.index],c=parseCard(result.key);
- return `<div class="pp-opening"><p class="pp-kicker">${pack.name}${p.cards.length>1?' · Carta '+(p.index+1)+' de '+p.cards.length:''}</p><h1>${p.revealed?c.rarity.rank>=5?'Un hallazgo extraordinario.':'Una nueva historia.':'¿Qué lugar te espera?'}</h1><button type="button" class="pp-flip ${p.revealed?'is-revealed':''} ${c.finish==='holo'?'has-holo':''}" data-action="reveal-card" data-rarity="${c.rarity.id}" ${p.revealed?'disabled':''} aria-label="${p.revealed?c.place.name+', '+c.rarity.name:'Revelar carta '+(p.index+1)}"><div class="pp-flip-inner"><div class="pp-card-back" aria-hidden="${p.revealed}">${cardBack()}</div><div class="pp-card-front" aria-hidden="${!p.revealed}">${travelCard(result.key)}</div></div></button>
- <div id="pp-reveal-controls">${revealControls(result,p)}</div></div>`;
+ const result=p.cards[p.index];
+ const title=pack.name+(p.cards.length>1?' · Carta '+(p.index+1)+' de '+p.cards.length:'');
+ if(!p.revealed)return `<section class="pp-opening pp-opening-reel"><p class="pp-kicker">${title}</p><h1>Tu próximo destino</h1>${packReel('reveal-card')}</section>`;
+ const c=parseCard(result.key);
+ return `<section class="pp-opening pp-opening-result" style="--reveal-tone:${c.rarity.color}"><p class="pp-kicker">${title}</p><h1>${c.place.name}</h1>
+ <button type="button" class="pp-flip is-revealed ${c.finish==='holo'?'has-holo':''}" data-action="reveal-card" data-rarity="${c.rarity.id}" disabled aria-label="${c.place.name}, ${c.rarity.name}"><div class="pp-flip-inner"><div class="pp-card-front">${travelCard(result.key)}</div></div></button>
+ <div id="pp-reveal-controls">${revealControls(result,p)}</div></section>`;
 }
 function revealControls(result,p){
- if(!p.revealed)return '<p class="pp-hint">Toca la carta para darle la vuelta.</p>';
  const c=parseCard(result.key);
  return `<p class="pp-reveal-note" role="status">${result.duplicate?result.miles?`${icon('plane')} Repetida · +${result.miles} millas ya recibidas`:`${icon('layers')} Repetida · copia guardada para canjear`:`${icon('badge-check')} Nueva en tu pasaporte`}${c.finish==='holo'?' · Holográfica':''}</p>${button(p.index+1<p.cards.length?'Siguiente carta '+icon('arrow-right'):p.cards.length===1?'Ver mi carta':'Ver las tres cartas','next-card','pp-button-full')}`;
 }
 function packSummary(){
  const cards=state.pendingPack.cards,repeated=cards.filter(c=>c.duplicate&&!c.miles).length,fresh=cards.filter(c=>!c.duplicate).length;
- return `<div class="pp-opening pp-summary"><p class="pp-kicker">Expedición completada</p><h1>${cards.length===1?'Una historia para tu pasaporte.':'Tres historias para tu pasaporte.'}</h1><div class="pp-summary-grid">${cards.map(result=>{const c=parseCard(result.key);return `<div><button type="button" class="pp-card-button" data-card="${c.key}" aria-label="${c.place.name}, ${c.rarity.name}, ${c.finish==='holo'?'holográfica':'normal'}">${travelCard(c.key,{small:true})}</button><p>${result.duplicate?result.miles?'Millas ya recibidas':'+1 copia':'Nueva'}</p></div>`;}).join('')}</div><div class="pp-summary-stats"><span>${icon('layers')} ${fresh} ${fresh===1?'edición nueva':'ediciones nuevas'}</span><span>${icon('layers')} ${repeated} ${repeated===1?'copia para canjear':'copias para canjear'}</span></div>${button('Ver mi colección '+icon('arrow-right'),'finish-pack','pp-button-full')}<p class="pp-hint">${cards.length===1?'Tu carta ya está guardada.':'Tus cartas y las copias repetidas ya están guardadas.'}</p></div>`;
+ return `<div class="pp-opening pp-summary"><p class="pp-kicker">Expedición completada</p><h1>${cards.length===1?'Una historia para tu pasaporte.':'Tres historias para tu pasaporte.'}</h1><div class="pp-summary-grid">${cards.map(result=>{const c=parseCard(result.key);return `<div><button type="button" class="pp-card-button" data-card="${c.key}" aria-label="${c.place.name}, ${c.rarity.name}, ${c.finish==='holo'?'holográfica':'normal'}">${travelCard(c.key,{small:true})}</button><p>${result.duplicate?result.miles?'Millas ya recibidas':'+1 copia':'Nueva'}</p></div>`;}).join('')}</div><div class="pp-summary-stats"><span>${icon('layers')} ${fresh} ${fresh===1?'edición nueva':'ediciones nuevas'}</span><span>${icon('layers')} ${repeated} ${repeated===1?'copia para canjear':'copias para canjear'}</span></div>${button('Ver mi colección '+icon('arrow-right'),'finish-pack','pp-button-full')}${button('Abrir otro sobre','repeat-pack','pp-button-secondary pp-button-full')}<p class="pp-hint">${cards.length===1?'Tu carta ya está guardada.':'Tus cartas y las copias repetidas ya están guardadas.'}</p></div>`;
 }
 function comparison(question,answered){
  const entries=[question.base,question.candidate];
@@ -212,6 +214,9 @@ root.addEventListener('submit',e=>{
  if(e.target.id!=='pp-drop-account-form')return;
  e.preventDefault();dropPanel.submitAccount(e.target);
 });
+root.addEventListener('animationend',e=>{
+ if(e.animationName==='pp-envelope-reel')e.target.closest('.pp-reel')?.querySelector('[data-reel-reveal]:enabled')?.click();
+});
 root.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b||!root.contains(b)||b.disabled)return;
  try{
@@ -291,10 +296,23 @@ root.addEventListener('click',e=>{
    case 'buy-pack':state=buyPack(state,packChoice);packChoice=null;round=null;persist();render();resetScroll();announce('Sobre adquirido. Tu carta está lista para descubrir.');break;
    case 'tear-pack':if(tearing)return;tearing=true;render();setTimeout(()=>{tearing=false;if(state.pendingPack){state.pendingPack.stage='cards';persist();render();resetScroll();announce('Sello abierto. Revela tu primera carta.');}},matchMedia('(prefers-reduced-motion: reduce)').matches?0:650);break;
    case 'reveal-card':{
-    const p=state.pendingPack;if(!p||p.stage!=='cards'||p.revealed)return;p.revealed=true;persist();const c=parseCard(p.cards[p.index].key);const flip=main.querySelector('.pp-flip');flip.classList.add('is-revealed');flip.disabled=true;flip.setAttribute('aria-label',`${c.place.name}, ${c.rarity.name}`);flip.querySelector('.pp-card-front').setAttribute('aria-hidden','false');flip.querySelector('.pp-card-back').setAttribute('aria-hidden','true');main.querySelector('h1').textContent=c.rarity.rank>=5?'Un hallazgo extraordinario.':'Una nueva historia.';document.getElementById('pp-reveal-controls').innerHTML=revealControls(p.cards[p.index],p);icons();main.querySelector('[data-action="next-card"]').focus({preventScroll:true});announce(`${c.rarity.name}: ${c.place.name}${c.finish==='holo'?', holográfica':''}.`);break;
+    const p=state.pendingPack;
+    if(!p||p.stage!=='cards'||p.revealed)return;
+    p.revealed=true;persist();render();resetScroll();
+    main.querySelector('.pp-opening-result').classList.add('pp-reveal-arrival');
+    main.querySelector('[data-action="next-card"]').focus({preventScroll:true});
+    const c=parseCard(p.cards[p.index].key);
+    announce(`${c.place.name}: ${c.rarity.name}${c.finish==='holo'?', holográfica':''}.`);
+    break;
    }
    case 'next-card':{const p=state.pendingPack;if(!p||!p.revealed||p.stage!=='cards')return;if(p.index+1<p.cards.length){p.index++;p.revealed=false;}else p.stage='summary';persist();render();resetScroll();break;}
    case 'finish-pack':state=claimPack(state);route='coleccion';rarityFilter='all';onlyHolo=false;persist();render();resetScroll();break;
+   case 'repeat-pack':{
+    const id=state.pendingPack.packId;
+    state=claimPack(state);route='sobres';
+    packChoice=id==='welcome'||!PACKS.some(pack=>pack.id===id)?null:id;
+    persist();render();resetScroll();break;
+   }
    case 'quiz-start':{
     if(modal.open)modal.close();
     const result=startTrivia(state);

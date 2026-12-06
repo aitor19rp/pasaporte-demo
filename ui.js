@@ -29,6 +29,14 @@ export function packCatalog(state,account,busy=false){
  </button>`).join('')}</div>`;
 }
 
+export function packReel(action,{disabled=false,auto=true}={}){
+ const envelopes=Array.from({length:23},(_,index)=>`<span class="pp-reel-item" data-tone="${index%4}">✦</span>`).join('');
+ return `<div class="pp-reel" data-auto="${auto&&!disabled}" aria-busy="${disabled}">
+ <div class="pp-reel-window" aria-hidden="true"><div class="pp-reel-track">${envelopes}</div><span class="pp-reel-marker"></span></div>
+ <button type="button" class="pp-button pp-button-secondary pp-button-full" data-action="${action}" data-reel-reveal aria-label="Revelar carta" ${disabled?'disabled':''}>
+ <span class="pp-reel-skip">Saltar animación</span><span class="pp-reel-manual">Revelar carta</span></button></div>`;
+}
+
 export function packDetail(pack,state,account,busy=false){
  const used=pack.id==='welcome'&&state.welcomeUsed;
  const gift=pack.id==='expedition'&&state.expeditionTickets>0;

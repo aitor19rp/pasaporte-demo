@@ -1,11 +1,11 @@
 import {triviaMultiplier,comparisonMultiplier} from './game.js?v=33';
-import {gamesHub,gameLaunch,gameScore,gameResult,quizAutoAdvanceEnabled,scheduleQuizAdvance} from './ui.js?v=33';
-import {renderAccountCollection,renderAccountDaily,renderAccountPacks} from './account-packs.js?v=33';
+import {gamesHub,gameLaunch,gameScore,gameResult,quizAutoAdvanceEnabled,scheduleQuizAdvance} from './ui.js?v=34';
+import {renderAccountCollection,renderAccountDaily,renderAccountPacks} from './account-packs.js?v=34';
 
 const endpoint='./api/limited-drop';
 const operationKey='pasaporte:drop-operation';
 
-export function createDropPanel({escape,renderCard,renderFallbackName,findPlace,renderPack,renderBack,renderIcons,onUpdate,enabled}){
+export function createDropPanel({escape,renderCard,renderFallbackName,findPlace,renderPack,renderIcons,onUpdate,enabled}){
  let preview=null,busy=false,message='',generation=0;
  let playing=false,showFeedback=false,reviewedQuestion=null,gameMessage='';
  let leaderboard=null,leaderboardOpen=false,leaderboardBusy=false,leaderboardMessage='';
@@ -223,7 +223,7 @@ export function createDropPanel({escape,renderCard,renderFallbackName,findPlace,
    (last?'<h3>Última apertura</h3>'+card(last):'')+(!preview.packs?accountPanel():'')+'</section>';
   const regular=preview.packs?'<section class="pp-drop-panel" aria-label="Sobres de la cuenta"><h2>Sobres de la cuenta</h2>'+
     '<p>Saldo de cuenta: <strong>'+balance+'</strong> monedas.</p>'+
-    renderAccountPacks({state:preview.packs,selected:selectedPack,busy,renderCard,renderPack,renderBack,animateReveal})+
+    renderAccountPacks({state:preview.packs,selected:selectedPack,busy,renderCard,renderPack,animateReveal,autoReveal:!packMessage})+
     '<p role="status">'+escape(packMessage)+'</p></section>':'';
   if(regular){
    if(selectedPack||preview.packs.pendingPack)panel.innerHTML=regular;
@@ -436,7 +436,7 @@ export function createDropPanel({escape,renderCard,renderFallbackName,findPlace,
     animateReveal=response.ok&&action==='reveal'&&!pending?.revealed&&result.state.pendingPack?.cards[pending.index]!=null;
     preview={...preview,packs:result.state,balance:result.state.coins};
    }
-   if(response.ok&&action==='finish')selectedPack=null;
+   if(response.ok&&action==='finish')selectedPack=choice==='repeat'&&!['aurora','welcome'].includes(pending.packId)?pending.packId:null;
    if(response.ok||response.status===409){
     if(storageKey){
      try{if(localStorage.getItem(storageKey)===operation)localStorage.removeItem(storageKey);}catch{}
@@ -451,7 +451,8 @@ export function createDropPanel({escape,renderCard,renderFallbackName,findPlace,
   }finally{
    busy=false;render();
    const nextAction=action==='reveal'?'next':action==='next'||action==='tear'?'reveal':null;
-   if(nextAction)document.querySelector('[data-action="drop-pack-'+nextAction+'"]:enabled')?.focus({preventScroll:true});
+   const next=nextAction&&document.querySelector('[data-action="drop-pack-'+nextAction+'"]:enabled');
+   if(next){window.scrollTo(0,0);next.focus({preventScroll:true});}
   }
  }
  const account=()=>preview?.packs?{name:preview.account.username,state:preview.packs,coins:preview.balance,triviaLives:preview.trivia.triviaLives,gameView:playing?(preview.trivia.round.finished&&!reviewingTrivia(preview.trivia.round)?'result':'quiz'):null}:null;
