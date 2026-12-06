@@ -1,11 +1,11 @@
 import {triviaMultiplier,comparisonMultiplier} from './game.js?v=35';
-import {gamesHub,gameLaunch,gameScore,gameResult,quizAutoAdvanceEnabled,scheduleQuizAdvance} from './ui.js?v=40';
-import {renderAccountCollection,renderAccountDaily,renderAccountPacks} from './account-packs.js?v=40';
+import {gamesHub,gameLaunch,gameScore,gameResult,quizAutoAdvanceEnabled,scheduleQuizAdvance} from './ui.js?v=41';
+import {renderAccountCollection,renderAccountDaily,renderAccountPacks} from './account-packs.js?v=41';
 
 const endpoint='./api/limited-drop';
 const operationKey='pasaporte:drop-operation';
 
-export function createDropPanel({escape,renderCard,renderFallbackName,findPlace,renderPack,renderIcons,onUpdate,enabled}){
+export function createDropPanel({escape,renderCard,renderFallbackName,findPlace,renderPack,renderIcons,onUpdate,onWelcome,enabled}){
  let preview=null,busy=false,message='',generation=0;
  let playing=false,showFeedback=false,reviewedQuestion=null,gameMessage='';
  let leaderboard=null,leaderboardOpen=false,leaderboardBusy=false,leaderboardMessage='';
@@ -365,7 +365,7 @@ export function createDropPanel({escape,renderCard,renderFallbackName,findPlace,
  async function changeAccount(mode,credentials){
   if(busy||!preview)return;
   generation++;busy=true;accountMessage='';render();
-  let recover=false;
+  let recover=false,welcome=false;
   try{
    const options=credentials?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(credentials)}:{method:'POST'};
    const response=await fetch(endpoint+'/account/'+mode,options);
@@ -376,11 +376,13 @@ export function createDropPanel({escape,renderCard,renderFallbackName,findPlace,
    leaderboard=null;leaderboardOpen=false;leaderboardMessage='';
    playing=false;showFeedback=false;reviewedQuestion=null;gameMessage='';formMode=null;accountName='';message='';selectedPack=null;packMessage='';rarityFilter='all';onlyHolo=false;
    accountMessage=mode==='logout'?'Sesión cerrada.':'Sesión iniciada.';
+   welcome=mode==='register'&&Boolean(preview.packs&&!preview.packs.welcomeUsed&&!preview.packs.pendingPack);
   }catch{
    accountMessage='No se pudo confirmar la sesión. Puedes volver a intentarlo.';
    recover=true;
   }finally{
    busy=false;render();
+   if(welcome)onWelcome();
    if(recover)void refresh();
   }
  }
@@ -421,7 +423,7 @@ export function createDropPanel({escape,renderCard,renderFallbackName,findPlace,
   let storageKey,operation,path,followup;
   const pending=preview.packs.pendingPack;
   if(['buy','exchange','craft'].includes(action)){
-   const argument=action==='buy'?selectedPack:choice;
+   const argument=action==='buy'?choice??selectedPack:choice;
    storageKey=accountPackKey(preview.account.username,action==='buy'?argument:action+':'+argument);
    try{
     operation=localStorage.getItem(storageKey)||crypto.randomUUID();

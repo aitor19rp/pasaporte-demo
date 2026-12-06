@@ -23,7 +23,7 @@ function packPrice(pack,state){
 
 export function packCatalog(state,account,busy=false){
  return `<div class="pp-pack-options pp-pack-catalog" role="group" aria-label="Elegir sobre${account?' de la cuenta':''}">
- ${PACKS.map(pack=>`<button type="button" class="pp-catalog-tile" data-pack-tone="${pack.color}" ${account?`data-action="drop-pack-select" data-choice="${pack.id}"`:`data-pack="${pack.id}"`} ${busy?'disabled':''}>
+ ${PACKS.filter(pack=>pack.id!=='welcome').map(pack=>`<button type="button" class="pp-catalog-tile" data-pack-tone="${pack.color}" ${account?`data-action="drop-pack-select" data-choice="${pack.id}"`:`data-pack="${pack.id}"`} ${busy?'disabled':''}>
  <span class="pp-catalog-icon" aria-hidden="true"></span>
  <strong>${pack.shortName}</strong><span class="pp-catalog-price">${packPrice(pack,state)}</span>
  </button>`).join('')}</div>`;

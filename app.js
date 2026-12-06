@@ -1,8 +1,8 @@
 import {PLACES,EDITION_COUNT,RARITIES,PACKS,purchasedPack} from './data.js?v=35';
 import {STORAGE_KEY,CRAFT_COST,initialState,restoreState,parseCard,cardKey,buyPack,claimPack,craftRare,dayInMadrid,triviaLifeStatus,startTrivia,spendGameLife,triviaMultiplier,comparisonMultiplier,awardTriviaAnswer,awardComparisonAnswer,recordVisit,visitReward,duplicateExchangePreview,exchangeDuplicates} from './game.js?v=35';
 import {nextComparison} from './comparisons.js?v=18';
-import {formatBalance,exactBalance,packOdds,packCatalog,packDetail,packReel,packResultActions,pct,gamesHub,gameLaunch,gameScore,gameResult,lifeAvailability,lifeRefill,quizAutoAdvanceEnabled,scheduleQuizAdvance} from './ui.js?v=40';
-import {createDropPanel} from './drop-preview.js?v=40';
+import {formatBalance,exactBalance,packOdds,packCatalog,packDetail,packReel,packResultActions,pct,gamesHub,gameLaunch,gameScore,gameResult,lifeAvailability,lifeRefill,quizAutoAdvanceEnabled,scheduleQuizAdvance} from './ui.js?v=41';
+import {createDropPanel} from './drop-preview.js?v=41';
 
 const root=document.getElementById('pasaporte-preview');
 const main=document.getElementById('pp-main');
@@ -27,7 +27,7 @@ let rarityFilter='all',onlyHolo=false,round=null,packLanding=false,focusReturn=n
 const icon=name=>`<i data-lucide="${name}" aria-hidden="true"></i>`;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let accountLayout='';
-const dropPanel=createDropPanel({onUpdate:updateAccountUi,enabled:accountEnabled,escape:esc,renderCard:(key,small=true,edition=null)=>travelCard(key,{small,edition}),renderFallbackName:key=>parseCard(key).place.name,findPlace:id=>PLACES.find(place=>place.id===id),renderIcons:icons,renderPack:(id,cardCount)=>packArt(purchasedPack(id),{cardCount})});
+const dropPanel=createDropPanel({onUpdate:updateAccountUi,enabled:accountEnabled,onWelcome:()=>welcomeDialog(true),escape:esc,renderCard:(key,small=true,edition=null)=>travelCard(key,{small,edition}),renderFallbackName:key=>parseCard(key).place.name,findPlace:id=>PLACES.find(place=>place.id===id),renderIcons:icons,renderPack:(id,cardCount)=>packArt(purchasedPack(id),{cardCount})});
 const button=(text,action,cls='',data='')=>`<button type="button" class="pp-button ${cls}" data-action="${action}" ${data}>${text}</button>`;
 const knownKeys=()=>Object.keys(state.owned).filter(k=>parseCard(k));
 const placesFound=()=>new Set(knownKeys().map(k=>parseCard(k).place.id)).size;
@@ -68,7 +68,7 @@ function home(){
  const account=dropPanel.account();
  const count=knownKeys().length;
  return `<div class="pp-home-layout"><div class="pp-home-feature"><p class="pp-kicker">Cada lugar guarda una historia</p><h1>El mundo,<br>carta a carta.</h1><p class="pp-subtitle">Juega. Abre un sobre. Descubre algo extraordinario.</p>
- <section class="pp-hero pp-new-hero"><img src="assets/art-paris.jpg" alt="Ilustración de la Torre Eiffel"><div class="pp-hero-content"><span class="pp-chip">${icon('sparkles')} ${PLACES.length} LUGARES POR DESCUBRIR</span><div><h2>Tu próxima<br>gran historia.</h2><p>Descubre lugares en edición normal y holográfica.</p><div class="pp-hero-actions">${button((account||state.welcomeUsed)?'Descubrir sobres '+icon('arrow-right'):'Abrir mi regalo '+icon('gift'),'packs','pp-button-light')}<span>${(account?.state??state).welcomeUsed?'Desde 100 monedas':'Una Épica o superior garantizada'}</span></div></div></div></section>
+ <section class="pp-hero pp-new-hero"><img src="assets/art-paris.jpg" alt="Ilustración de la Torre Eiffel"><div class="pp-hero-content"><span class="pp-chip">${icon('sparkles')} ${PLACES.length} LUGARES POR DESCUBRIR</span><div><h2>Tu próxima<br>gran historia.</h2><p>Descubre lugares en edición normal y holográfica.</p><div class="pp-hero-actions">${button('Descubrir sobres '+icon('arrow-right'),'packs','pp-button-light')}<span>Desde ${exactBalance(PACKS[1].cost)} monedas</span></div></div></div></section>
  </div><aside class="pp-home-side" aria-label="Tu progreso">${account?'<div id="pp-drop-preview" data-location="home"></div>':dailyPanel()+`<div class="pp-section-title"><h2>Tu primera colección</h2><span>${count} / ${EDITION_COUNT} ediciones</span></div><div class="pp-album"><span class="pp-album-icon">${icon('book-open')}</span><div class="pp-album-body"><h3>Iconos del mundo</h3><p>${placesFound()} de ${PLACES.length} lugares · ${count} ediciones conseguidas</p><div class="pp-progress-track" role="progressbar" aria-label="Ediciones conseguidas" aria-valuenow="${count}" aria-valuemin="0" aria-valuemax="${EDITION_COUNT}"><div class="pp-progress-fill" style="width:${count/EDITION_COUNT*100}%"></div></div></div></div>
  <button type="button" class="pp-link" data-action="rarities">Conoce las rarezas ${icon('arrow-right')}</button>`}</aside></div>`;
 }
@@ -194,6 +194,12 @@ function render(){
 function resetScroll(){window.scrollTo({top:0,behavior:'instant'});}
 function navigate(next){if(state.pendingPack)return;packChoice=null;dropPanel.resetPackSelection();route=next;round=null;if(modal.open)modal.close();render();persist();resetScroll();if(next==='sobres'||next==='coleccion'||next==='juegos')void dropPanel.refresh();}
 function openModal(title,content,trigger){focusReturn=trigger||document.activeElement;modal.innerHTML=`<div class="pp-modal-head"><h2>${title}</h2><button type="button" class="pp-modal-close" data-action="close-modal" aria-label="Cerrar">${icon('x')}</button></div>${content}`;if(!modal.open)modal.showModal();icons();}
+function welcomeDialog(account=false){
+ const pack=PACKS.find(item=>item.id==='welcome');
+ openModal('Tu sobre de bienvenida',`<p class="pp-subtitle">Tu primera carta es un regalo. ${pack.guarantee}.</p>
+ ${packOdds(pack)}
+ ${button('Abrir regalo',account?'account-welcome-open':'welcome-open','pp-button-full')}`);
+}
 function gameIntro(mode,trigger){
  const account=dropPanel.account();
  const {count,nextAt}=account?.triviaLives??triviaLifeStatus(state);
@@ -279,6 +285,10 @@ root.addEventListener('click',e=>{
    case 'packs':navigate('sobres');break;
    case 'pack-back':{const previous=packChoice;packChoice=null;render();main.querySelector(`[data-pack="${previous}"]`)?.focus();break;}
    case 'close-modal':modal.close();break;
+   case 'welcome-open':
+    modal.close();route='sobres';state=buyPack(state,'welcome');startPackSpin();break;
+   case 'account-welcome-open':
+    navigate('sobres');void dropPanel.accountPack('buy','welcome');break;
    case 'game-intro':gameIntro(b.dataset.choice,b);break;
    case 'odds':oddsDialog(b.dataset.packId||packChoice);break;
    case 'rarities':raritiesDialog();break;
@@ -395,6 +405,7 @@ function updateLifeClock(){
 }
 const firstVisit=recordVisit(state);state=firstVisit.state;persist();render();
 void dropPanel.refresh();
+if(!accountEnabled&&!raw)welcomeDialog();
 if(firstVisit.reward)announce('Recompensa de entrada: '+rewardText(firstVisit.reward)+'.');
 window.addEventListener('focus',updateDailyVisit);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)updateDailyVisit();});
