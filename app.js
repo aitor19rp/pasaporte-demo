@@ -10,7 +10,9 @@ const main=document.getElementById('pp-main');
 const modal=document.getElementById('pp-modal');
 installHoloMotion(root);
 const accountEnabled=root.hasAttribute('data-drop-preview');
-const practice=!accountEnabled&&new URLSearchParams(location.search).get('pruebas')==='1';
+const params=new URLSearchParams(location.search);
+const practice=!accountEnabled&&params.get('pruebas')==='1';
+const testHolo=practice&&params.get('holo')==='1'?cardKey('bahrain-fort','legendary','holo'):null;
 const storageKey=practice?STORAGE_KEY+':pruebas':STORAGE_KEY;
 let raw=null;
 try{
@@ -24,6 +26,10 @@ try{
 let state=raw?restoreState(raw):initialState();
 if(practice)state.coins=Infinity;
 let route=['explorar','juegos','coleccion','sobres'].includes(raw?.route)?raw.route:practice?'sobres':'explorar';
+if(testHolo){
+ state.owned[testHolo]??=1;
+ if(!state.pendingPack)route='coleccion';
+}
 let packChoice=null;
 let rarityFilter='all',onlyHolo=false,round=null,packLanding=false,focusReturn=null;
 const icon=name=>`<i data-lucide="${name}" aria-hidden="true"></i>`;
@@ -423,7 +429,8 @@ function updateLifeClock(){
 }
 const firstVisit=recordVisit(state);state=firstVisit.state;persist();render();
 void dropPanel.refresh();
-if(!accountEnabled&&!raw)welcomeDialog();
+if(testHolo)cardDialog(testHolo);
+else if(!accountEnabled&&!raw)welcomeDialog();
 if(firstVisit.reward)announce('Recompensa de entrada: '+rewardText(firstVisit.reward)+'.');
 window.addEventListener('focus',updateDailyVisit);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)updateDailyVisit();});
