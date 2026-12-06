@@ -1,8 +1,8 @@
-import {PLACES,EDITION_COUNT,RARITIES,PACKS} from './data.js?v=8';
-import {STORAGE_KEY,CRAFT_COST,initialState,restoreState,parseCard,cardKey,buyPack,claimPack,craftRare,dayInMadrid,triviaLifeStatus,startTrivia,spendGameLife,triviaMultiplier,comparisonMultiplier,awardTriviaAnswer,awardComparisonAnswer,recordVisit,visitReward,duplicateExchangePreview,exchangeDuplicates} from './game.js?v=30';
+import {PLACES,EDITION_COUNT,RARITIES,PACKS} from './data.js?v=9';
+import {STORAGE_KEY,CRAFT_COST,initialState,restoreState,parseCard,cardKey,buyPack,claimPack,craftRare,dayInMadrid,triviaLifeStatus,startTrivia,spendGameLife,triviaMultiplier,comparisonMultiplier,awardTriviaAnswer,awardComparisonAnswer,recordVisit,visitReward,duplicateExchangePreview,exchangeDuplicates} from './game.js?v=31';
 import {nextComparison} from './comparisons.js?v=18';
-import {formatBalance,exactBalance,packOdds,pct,gamesHub,gameLaunch,gameScore,gameResult,lifeAvailability,lifeRefill,quizAutoAdvanceEnabled,scheduleQuizAdvance} from './ui.js?v=29';
-import {createDropPanel} from './drop-preview.js?v=30';
+import {formatBalance,exactBalance,packOdds,pct,gamesHub,gameLaunch,gameScore,gameResult,lifeAvailability,lifeRefill,quizAutoAdvanceEnabled,scheduleQuizAdvance} from './ui.js?v=31';
+import {createDropPanel} from './drop-preview.js?v=31';
 
 const root=document.getElementById('pasaporte-preview');
 const main=document.getElementById('pp-main');
@@ -82,11 +82,11 @@ function gamesPage(){
 function packs(){
  if(dropPanel.account())return '<h1>Sobres.</h1><div id="pp-drop-preview"></div>';
  const p=PACKS.find(p=>p.id===packChoice);const used=p.id==='welcome'&&state.welcomeUsed;const ticket=p.id==='expedition'&&state.expeditionTickets>0;const canBuy=!used&&(ticket||state.coins>=p.cost);
- return `<p class="pp-kicker">La mejor parte empieza aquí</p><h1>Rompe el sello.<br>Descubre el mundo.</h1><div class="pp-shop-layout"><div class="pp-pack-options" role="group" aria-label="Elegir sobre">${PACKS.map(p=>`<button type="button" data-pack="${p.id}" aria-pressed="${p.id===packChoice}">${p.shortName}<span>${p.id==='expedition'&&state.expeditionTickets?`${state.expeditionTickets} de regalo`:p.cost?`${p.cost} monedas`:state.welcomeUsed?'Recogido':'Gratis'}</span></button>`).join('')}</div>
+ return `<p class="pp-kicker">La mejor parte empieza aquí</p><h1>Rompe el sello.<br>Descubre el mundo.</h1><div class="pp-shop-layout"><div class="pp-pack-options" role="group" aria-label="Elegir sobre">${PACKS.map(p=>`<button type="button" data-pack="${p.id}" aria-pressed="${p.id===packChoice}">${p.shortName}<span>${p.id==='expedition'&&state.expeditionTickets?`${state.expeditionTickets} de regalo`:p.cost?`${exactBalance(p.cost)} monedas`:state.welcomeUsed?'Recogido':'Gratis'}</span></button>`).join('')}</div>
  <div class="pp-pack-area pp-shop-art">${packArt(p)}</div><div class="pp-pack-bottom pp-shop-description"><h2>${p.name}</h2><p>${p.subtitle}<br><strong>${p.guarantee}</strong></p>
  ${packOdds(p)}
- <button type="button" class="pp-button pp-button-full" data-action="buy-pack" ${canBuy?'':'disabled'}>${used?'Ya recogido':ticket?'Abrir regalo · Gran expedición':p.cost?'Abrir sobre · '+icon('coins')+' '+p.cost:'Abrir sobre de bienvenida'}</button>
- ${!canBuy&&!used?`<p class="pp-hint">Te faltan ${p.cost-state.coins} monedas.</p>${button('Ir a Juegos','games','pp-button-secondary pp-button-full')}`:''}
+ <button type="button" class="pp-button pp-button-full" data-action="buy-pack" ${canBuy?'':'disabled'}>${used?'Ya recogido':ticket?'Abrir regalo · Gran expedición':p.cost?'Abrir sobre · '+icon('coins')+' '+exactBalance(p.cost):'Abrir sobre de bienvenida'}</button>
+ ${!canBuy&&!used?`<p class="pp-hint">Te faltan ${exactBalance(p.cost-state.coins)} monedas.</p>${button('Ir a Juegos','games','pp-button-secondary pp-button-full')}`:''}
  <p class="pp-hint">Guarda las repetidas y canjéalas por millas cuando quieras.</p></div></div><div id="pp-drop-preview"></div>`;
 }
 function collection(){
@@ -101,7 +101,7 @@ function collection(){
 }
 function opening(){
  const pack=PACKS.find(p=>p.id===state.pendingPack.packId);const p=state.pendingPack;
- if(p.stage==='sealed')return `<div class="pp-opening"><p class="pp-kicker">Tu expedición está a punto de empezar</p><h1>${p.cards.length===1?'Una carta por descubrir.':'Tres cartas por descubrir.'}</h1><div class="pp-pack-area pp-sealed-area">${packArt(pack,{opening:true,cardCount:p.cards.length})}</div><p class="pp-subtitle">${p.cards.length===1?pack.guarantee:'Sobre adquirido con tres cartas'}.</p>${button(tearing?'Abriendo…':'Romper el sello '+icon('scissors'),'tear-pack','pp-button-full',tearing?'disabled':'')}<p class="pp-hint">${p.payment==='ticket'?'Regalo de tu ruta de 30 días':pack.cost?'Sobre adquirido · '+pack.cost+' monedas':'Regalo de bienvenida'}</p></div>`;
+ if(p.stage==='sealed')return `<div class="pp-opening"><p class="pp-kicker">Tu expedición está a punto de empezar</p><h1>${p.cards.length===1?'Una carta por descubrir.':'Tres cartas por descubrir.'}</h1><div class="pp-pack-area pp-sealed-area">${packArt(pack,{opening:true,cardCount:p.cards.length})}</div><p class="pp-subtitle">${p.cards.length===1?pack.guarantee:'Sobre adquirido con tres cartas'}.</p>${button(tearing?'Abriendo…':'Romper el sello '+icon('scissors'),'tear-pack','pp-button-full',tearing?'disabled':'')}<p class="pp-hint">${p.payment==='ticket'?'Regalo de tu ruta de 30 días':pack.cost?'Sobre adquirido':'Regalo de bienvenida'}</p></div>`;
  if(p.stage==='summary')return packSummary();
  const result=p.cards[p.index],c=parseCard(result.key);
  return `<div class="pp-opening"><p class="pp-kicker">${pack.name}${p.cards.length>1?' · Carta '+(p.index+1)+' de '+p.cards.length:''}</p><h1>${p.revealed?c.rarity.rank>=5?'Un hallazgo extraordinario.':'Una nueva historia.':'¿Qué lugar te espera?'}</h1><button type="button" class="pp-flip ${p.revealed?'is-revealed':''} ${c.finish==='holo'?'has-holo':''}" data-action="reveal-card" data-rarity="${c.rarity.id}" ${p.revealed?'disabled':''} aria-label="${p.revealed?c.place.name+', '+c.rarity.name:'Revelar carta '+(p.index+1)}"><div class="pp-flip-inner"><div class="pp-card-back" aria-hidden="${p.revealed}">${cardBack()}</div><div class="pp-card-front" aria-hidden="${!p.revealed}">${travelCard(result.key)}</div></div></button>

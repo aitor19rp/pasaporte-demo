@@ -25,11 +25,14 @@ export const FINISHES=['normal','holo'];
 export const EDITION_COUNT=PLACES.length*FINISHES.length;
 export const PACKS=[
  {id:'welcome',shortName:'Bienvenida',name:'Primera expedición',label:'BIENVENIDA',subtitle:'Un comienzo extraordinario.',cost:0,color:'welcome',guarantee:'Una Épica o superior garantizada',odds:EPIC_SLOT_ODDS},
- {id:'wander',shortName:'Paseo',name:'Paseo por el mundo',label:'SOBRE CLÁSICO',subtitle:'Una pequeña historia por descubrir.',cost:100,color:'wander',guarantee:'Una carta de cualquier rareza',odds:BASE_ODDS},
- {id:'expedition',shortName:'Expedición',name:'Gran expedición',label:'SOBRE ESPECIAL',subtitle:'Para una colección con más brillo.',cost:250,color:'expedition',guarantee:'Una Rara o superior garantizada',odds:RARE_SLOT_ODDS},
- {id:'crossing',shortName:'Travesía',name:'Travesía épica',label:'SOBRE ÉPICO',subtitle:'Destinos para una ruta fuera de lo común.',cost:450,color:'crossing',guarantee:'Una Épica o superior garantizada',odds:EPIC_SLOT_ODDS},
- {id:'aurora',shortName:'Aurora',name:'Ruta de las auroras',label:'SOBRE HOLOGRÁFICO',subtitle:'Una edición con brillo para tu pasaporte.',cost:600,color:'aurora',guarantee:'Una holográfica garantizada',odds:BASE_ODDS,holoChance:1},
- {id:'summit',shortName:'Cumbre',name:'Ruta a la cumbre',label:'SOBRE LEGENDARIO',subtitle:'Los destinos más difíciles de encontrar.',cost:750,color:'summit',guarantee:'Una Legendaria o superior garantizada',odds:LEGENDARY_SLOT_ODDS}
+ {id:'wander',shortName:'Paseo',name:'Paseo por el mundo',label:'SOBRE CLÁSICO',subtitle:'Una pequeña historia por descubrir.',cost:200,color:'wander',guarantee:'Una carta de cualquier rareza',odds:BASE_ODDS},
+ {id:'trail',shortName:'Sendero',name:'Sendero singular',label:'SOBRE SINGULAR',subtitle:'Destinos fuera de las rutas habituales.',cost:400,color:'trail',guarantee:'Una Singular o superior garantizada',odds:[0,6800,2000,700,350,125,25]},
+ {id:'expedition',shortName:'Expedición',name:'Gran expedición',label:'SOBRE ESPECIAL',subtitle:'Para una colección con más brillo.',cost:650,color:'expedition',guarantee:'Una Rara o superior garantizada',odds:RARE_SLOT_ODDS},
+ {id:'horizon',shortName:'Horizonte',name:'Horizonte excepcional',label:'SOBRE EXCEPCIONAL',subtitle:'Un lugar que merece el viaje.',cost:1000,color:'horizon',guarantee:'Una Excepcional o superior garantizada',odds:[0,0,0,8000,1600,350,50]},
+ {id:'reserve',shortName:'Reserva',name:'Reserva de exploración',label:'SOBRE DE RESERVA',subtitle:'Más opciones de encontrar una Épica o superior.',cost:2000,color:'reserve',guarantee:'Una Excepcional o superior garantizada',odds:[0,0,0,4400,4300,1100,200]},
+ {id:'crossing',shortName:'Travesía',name:'Travesía épica',label:'SOBRE ÉPICO',subtitle:'Destinos para una ruta fuera de lo común.',cost:5000,color:'crossing',guarantee:'Una Épica o superior garantizada',odds:EPIC_SLOT_ODDS},
+ {id:'summit',shortName:'Cumbre',name:'Ruta a la cumbre',label:'SOBRE LEGENDARIO',subtitle:'Los destinos más difíciles de encontrar.',cost:20000,color:'summit',guarantee:'Una Legendaria o superior garantizada',odds:LEGENDARY_SLOT_ODDS},
+ {id:'aurora',shortName:'Aurora',name:'Ruta de las auroras',label:'SOBRE HOLOGRÁFICO',subtitle:'Una edición con brillo para tu pasaporte.',cost:600,color:'aurora',guarantee:'Una holográfica garantizada',odds:BASE_ODDS,holoChance:1}
 ];
 export const QUESTIONS=[
  {place:'paris',difficulty:'easy',text:'¿En qué ciudad encontrarás este monumento?',answers:['París','Bruselas','Viena','Lyon'],correct:0,fact:'La Torre Eiffel se encuentra en París, junto al Campo de Marte.'},
