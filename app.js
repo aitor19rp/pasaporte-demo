@@ -1,8 +1,8 @@
 import {PLACES,EDITION_COUNT,RARITIES,PACKS,purchasedPack} from './data.js?v=35';
 import {STORAGE_KEY,CRAFT_COST,initialState,restoreState,parseCard,cardKey,buyPack,claimPack,craftRare,dayInMadrid,triviaLifeStatus,startTrivia,spendGameLife,triviaMultiplier,comparisonMultiplier,awardTriviaAnswer,awardComparisonAnswer,recordVisit,visitReward,duplicateExchangePreview,exchangeDuplicates} from './game.js?v=35';
 import {nextComparison} from './comparisons.js?v=18';
-import {formatBalance,exactBalance,packOdds,packCatalog,packDetail,packReel,packResultActions,pct,gamesHub,gameLaunch,gameScore,gameResult,lifeAvailability,lifeRefill,quizAutoAdvanceEnabled,scheduleQuizAdvance} from './ui.js?v=41';
-import {createDropPanel} from './drop-preview.js?v=41';
+import {formatBalance,exactBalance,packOdds,packCatalog,packDetail,packReel,cardRevealBadge,packResultActions,pct,gamesHub,gameLaunch,gameScore,gameResult,lifeAvailability,lifeRefill,quizAutoAdvanceEnabled,scheduleQuizAdvance} from './ui.js?v=42';
+import {createDropPanel} from './drop-preview.js?v=42';
 
 const root=document.getElementById('pasaporte-preview');
 const main=document.getElementById('pp-main');
@@ -106,9 +106,9 @@ function opening(){
  if(!p.revealed)return `<section class="pp-opening pp-opening-reel"><p class="pp-kicker">${title}</p><h1>Tu próximo destino</h1>${button('Revelar carta','reveal-card','pp-button-full')}</section>`;
  const c=parseCard(result.key);
  if(packLanding)return `<section class="pp-opening"><p class="pp-kicker">${title}</p><h1>Tu próximo destino</h1>${packReel(pack,'pack-land',c)}</section>`;
- return `<section class="pp-opening pp-opening-result" style="--reveal-tone:${c.rarity.color}"><p class="pp-kicker">${title}</p>
+ return `<section class="pp-opening pp-opening-result" data-card-status="${result.duplicate?'duplicate':'new'}" style="--reveal-tone:${c.rarity.color}"><p class="pp-kicker">${title}</p>${cardRevealBadge(result,c.finish)}
  <button type="button" class="pp-flip is-revealed ${c.finish==='holo'?'has-holo':''}" data-action="reveal-card" data-rarity="${c.rarity.id}" data-finish="${c.finish}" disabled aria-label="${c.place.name}, ${c.rarity.name}"><div class="pp-flip-inner"><div class="pp-card-front">${travelCard(result.key)}</div></div></button>
- <h1 tabindex="-1">${c.place.name}</h1><div id="pp-reveal-controls">${revealControls(result,p,pack)}</div></section>`;
+ <h1 tabindex="-1">${c.place.name}</h1><div id="pp-reveal-controls">${revealControls(p,pack)}</div></section>`;
 }
 function startPackSpin(){
  const pack=state.pendingPack;
@@ -126,9 +126,8 @@ function showPackResult(){
  const c=parseCard(state.pendingPack.cards[state.pendingPack.index].key);
  announce(`${c.place.name}: ${c.rarity.name}${c.finish==='holo'?', holográfica':''}.`);
 }
-function revealControls(result,p,pack){
- const c=parseCard(result.key);
- return `<p class="pp-reveal-note" role="status">${result.duplicate?result.miles?`${icon('plane')} Repetida · +${result.miles} millas ya recibidas`:`${icon('layers')} Repetida · copia guardada para canjear`:`${icon('badge-check')} Nueva en tu pasaporte`}${c.finish==='holo'?' · Holográfica':''}</p>${p.cards.length===1?packResultActions(pack,state):button(p.index+1<p.cards.length?'Siguiente carta '+icon('arrow-right'):'Ver las tres cartas','next-card','pp-button-full')}`;
+function revealControls(p,pack){
+ return p.cards.length===1?packResultActions(pack,state):button(p.index+1<p.cards.length?'Siguiente carta '+icon('arrow-right'):'Ver las tres cartas','next-card','pp-button-full');
 }
 function packSummary(){
  const cards=state.pendingPack.cards,repeated=cards.filter(c=>c.duplicate&&!c.miles).length,fresh=cards.filter(c=>!c.duplicate).length;

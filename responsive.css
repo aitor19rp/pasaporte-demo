@@ -35,6 +35,7 @@ body{min-height:100vh;min-height:100svh}
 #pasaporte-preview .pp-hero-actions>span{font-size:12px}
 #pasaporte-preview .pp-hero p{font-size:13px}
 #pasaporte-preview .pp-chip{max-width:100%;font-size:10px;line-height:1.6;letter-spacing:.5px}
+#pasaporte-preview .pp-home-layout{display:grid;row-gap:24px}
 #pasaporte-preview .pp-home-feature,#pasaporte-preview .pp-home-side{min-width:0}
 #pasaporte-preview .pp-section-title{flex-wrap:wrap;row-gap:5px}
 #pasaporte-preview .pp-section-title>span{font-size:12px;white-space:nowrap}
@@ -385,3 +386,15 @@ body{min-height:100vh;min-height:100svh}
 #pasaporte-preview .pp-result-checkout-actions button:only-child{grid-column:1/-1;justify-self:center;width:52px}
 
 #pasaporte-preview .pp-opening-result h1,#pasaporte-preview .pp-opening-result h2{margin-top:14px}
+
+
+#pasaporte-preview .pp-card-reveal-badge{display:inline-flex;align-items:center;gap:8px;margin:6px auto 0;padding:7px 12px;border:1px solid var(--pp-line);border-radius:11px;background:var(--pp-paper);color:var(--pp-muted);text-align:left}
+#pasaporte-preview .pp-card-reveal-badge svg{flex:0 0 16px;width:16px;height:16px}
+#pasaporte-preview .pp-card-reveal-badge strong,#pasaporte-preview .pp-card-reveal-badge small{display:block}
+#pasaporte-preview .pp-card-reveal-badge strong{font-size:13px;font-weight:700}
+#pasaporte-preview .pp-card-reveal-badge small{font-size:11px;line-height:1.35}
+#pasaporte-preview .pp-card-reveal-badge[data-card-status=new]{gap:10px;padding:8px 15px;border-color:#95b9a7;background:#dceee3;color:#214e40}
+#pasaporte-preview .pp-card-reveal-badge[data-card-status=new] svg{flex-basis:22px;width:22px;height:22px}
+#pasaporte-preview .pp-card-reveal-badge[data-card-status=new] strong{font-size:17px;font-weight:800}
+#pasaporte-preview .pp-opening-result[data-card-status=new] .pp-flip{box-shadow:0 10px 24px #1b243017,0 0 0 2px var(--reveal-tone),0 0 28px color-mix(in srgb,var(--reveal-tone) 33%,transparent)}
+#pasaporte-preview .pp-opening-result[data-card-status=duplicate] .pp-flip{box-shadow:0 8px 18px #1b243014,0 0 0 1px var(--reveal-tone)}

@@ -45,6 +45,15 @@ export function packReel(pack,action,result){
  <span class="pp-reel-skip">Saltar animación</span><span class="pp-reel-manual">Ver carta</span></button></div>`;
 }
 
+export function cardRevealBadge({duplicate,miles},finish){
+ const kind=duplicate?'duplicate':'new';
+ const label=duplicate?'Carta duplicada':'Nueva carta';
+ const detail=duplicate?(miles?'+ '+exactBalance(miles)+' millas ya recibidas':'+1 copia para canjear'):'Añadida a tu pasaporte';
+ return `<div class="pp-card-reveal-badge" data-card-status="${kind}" role="status">
+ <i data-lucide="${duplicate?'layers':'sparkles'}" aria-hidden="true"></i>
+ <span><strong>${label}</strong><small>${detail}${finish==='holo'?' · Holográfica':''}</small></span></div>`;
+}
+
 export function packResultActions(pack,state,{account=false,busy=false}={}){
  const available=PACKS.includes(pack)&&pack.id!=='welcome';
  const gift=pack.id==='expedition'&&state.expeditionTickets>0;
