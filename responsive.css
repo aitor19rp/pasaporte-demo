@@ -162,10 +162,6 @@ body{min-height:100vh;min-height:100svh}
  #pasaporte-preview .pp-pack-opening>svg{width:50px;height:50px;margin:17px 0}
  #pasaporte-preview .pp-sealed-area{padding:24px 0}
 }
-@supports not (color:light-dark(#fff,#000)){
- body{background:#eeeee6}
- #pasaporte-preview{--pp-bg:#f8f7f2;--pp-paper:#fff;--pp-ink:#173b3c;--pp-muted:#5b7474;--pp-line:#dfe6df;--pp-soft:#e6efe6;--pp-gold:#8a5e17;--pp-gold-bg:#fff0cd;--pp-red:#a33d32}
-}
 @media(prefers-reduced-motion:reduce){#pasaporte-preview *{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 /* A daily travel route and voluntary duplicate exchanges. */
 #pasaporte-preview .pp-daily-panel{padding:18px;margin:0 0 26px;border:1px solid var(--pp-line);border-radius:17px;background:var(--pp-paper)}
