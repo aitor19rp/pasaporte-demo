@@ -21,7 +21,7 @@ export function drawRarity(weights,rng=randomUnit){
  for(let i=0;i<weights.length;i++){sum+=weights[i];if(n<sum)return RARITIES[i].id;}
  throw new Error('Invalid draw');
 }
-export function buyPack(state,packId,rng=randomUnit){
+export function buyPack(state,packId,rng=randomUnit,numberedHolographics=[]){
  const pack=PACKS.find(p=>p.id===packId);
  if(!pack)throw new Error('Este sobre no está disponible.');
  if(state.pendingPack)throw new Error('Termina de abrir el sobre que tienes pendiente.');
@@ -33,16 +33,25 @@ export function buyPack(state,packId,rng=randomUnit){
  const rarity=drawRarity(pack.odds,rng);
  const candidates=placesByRarity.get(rarity);
  const placeRoll=sample(rng);
- const finish=sample(rng)<HOLO_CHANCE?'holo':'normal';
- const keys=candidates.map(place=>cardKey(place.id,rarity,finish));
+ const wantsHolo=sample(rng)<HOLO_CHANCE;
+ const holographics=wantsHolo?candidates.map(place=>cardKey(place.id,rarity,'holo')).filter(key=>!state.owned[key]&&!numberedHolographics.includes(key)):[];
+ const keys=holographics.length?holographics:candidates.map(place=>cardKey(place.id,rarity));
  const weights=keys.map(key=>state.owned[key]?1:3);
  let draw=placeRoll*weights.reduce((sum,weight)=>sum+weight,0);
  const key=keys[weights.findIndex(weight=>(draw-=weight)<0)];
  const duplicate=Boolean(next.owned[key]);
- next.owned[key]=(next.owned[key]||0)+1;
- const cards=[{key,duplicate,miles:0}];
+ if(!duplicate)next.owned[key]=1;
+ const cards=[{key,duplicate,miles:0,...(duplicate?{duplicateCoins:Math.floor(pack.cost/2)}:{})}];
  next.pendingPack={id:next.packsOpened,packId,payment:useTicket?'ticket':pack.cost?'coins':'welcome',cards,index:0,revealed:false,stage:'sealed'};
  return next;
+}
+export function revealPackCard(state){
+ const pack=state.pendingPack;
+ if(pack?.stage!=='cards'||pack.revealed)return;
+ const bonus=pack.cards[pack.index].duplicateCoins??0;
+ if(state.coins!==Infinity&&!Number.isSafeInteger(state.coins+bonus))throw new Error('El saldo supera el máximo permitido.');
+ state.coins+=bonus;
+ pack.revealed=true;
 }
 export function claimPack(state){const next=structuredClone(state);next.pendingPack=null;return next;}
 export function dayInMadrid(now=new Date()){
@@ -142,7 +151,7 @@ export function restoreState(value){
  }
  const p=value.pendingPack;
  if(p&&purchasedPack(p.packId)&&Array.isArray(p.cards)&&[1,3].includes(p.cards.length)&&p.cards.every(c=>c&&canonicalKey(c.key))){
-  next.pendingPack={id:integer(p.id),packId:p.packId,payment:['ticket','coins','welcome'].includes(p.payment)?p.payment:p.packId==='welcome'?'welcome':'coins',cards:p.cards.map(c=>({key:canonicalKey(c.key),duplicate:Boolean(c.duplicate),miles:integer(value.version===2?c.dust:c.miles)})),index:Math.min(p.cards.length-1,integer(p.index)),revealed:Boolean(p.revealed),stage:['sealed','cards','summary'].includes(p.stage)?p.stage:'sealed'};
+  next.pendingPack={id:integer(p.id),packId:p.packId,payment:['ticket','coins','welcome'].includes(p.payment)?p.payment:p.packId==='welcome'?'welcome':'coins',cards:p.cards.map(c=>({key:canonicalKey(c.key),duplicate:Boolean(c.duplicate),miles:integer(value.version===2?c.dust:c.miles),...(c.duplicate&&Number.isSafeInteger(c.duplicateCoins)&&c.duplicateCoins>=0?{duplicateCoins:c.duplicateCoins}:{})})),index:Math.min(p.cards.length-1,integer(p.index)),revealed:Boolean(p.revealed),stage:['sealed','cards','summary'].includes(p.stage)?p.stage:'sealed'};
   for(const c of next.pendingPack.cards)next.owned[c.key]=Math.max(1,next.owned[c.key]||0);
   if(value.version===3||value.version===4){
    // These saves already counted the new draws in the inventory. Rebuild the

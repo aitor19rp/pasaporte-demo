@@ -1,8 +1,8 @@
 import {holoMotionControl} from './holo-motion.js?v=3';
 import {PACKS,RARITIES,purchasedPack} from './data.js?v=51';
-import {parseCard,VISIT_CYCLE,visitReward} from './game.js?v=52';
+import {parseCard,VISIT_CYCLE,visitReward} from './game.js?v=53';
 
-import {packCatalog,packDetail,packReel,cardRevealBadge,packResultActions} from './ui.js?v=51';
+import {packCatalog,packDetail,packReel,cardRevealBadge,packResultActions} from './ui.js?v=53';
 
 export function renderAccountPacks({state,selected,busy,renderCard,renderPack,animateReveal,landingReveal}){
  const pending=state.pendingPack;
@@ -48,7 +48,7 @@ export function renderAccountCollection({state,renderCard,busy,rarityFilter,only
   '<div><button type="button" class="pp-card-button" data-card="'+key+'">'+renderCard(key)+'</button><p>'+copies+(copies===1?' copia':' copias')+'</p></div>').join('')+'</div>':'<p>Aún no hay cartas con este acabado y rareza.</p>');
  const heading='<p>Millas de la cuenta: <strong>'+miles+'</strong>.</p>';
  if(pendingPack)return heading+'<p>Termina el sobre para canjear cartas.</p>'+cards;
- const exchangeForm=exchange.copies?'<h3>Canje de repetidas</h3><p>'+
+ const exchangeForm=exchange.copies?'<h3>Canje de copias antiguas</h3><p>'+
   exchange.copies+(exchange.copies===1?' copia adicional':' copias adicionales')+' · '+exchange.coins+' monedas. Conservas una copia de cada edición.</p>'+
   '<button type="button" class="pp-button pp-button-full" data-action="drop-pack-exchange" data-choice="'+exchange.token+'"'+(busy?' disabled':'')+
   '>Confirmar canje de repetidas</button>':'';

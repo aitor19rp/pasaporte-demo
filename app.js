@@ -1,9 +1,9 @@
 import {holoMotionControl,installHoloMotion} from './holo-motion.js?v=3';
 import {PLACES,EDITION_COUNT,RARITIES,PACKS,purchasedPack} from './data.js?v=51';
-import {STORAGE_KEY,initialState,restoreState,parseCard,cardKey,buyPack,claimPack,dayInMadrid,triviaLifeStatus,startTrivia,spendGameLife,triviaMultiplier,comparisonMultiplier,awardTriviaAnswer,awardComparisonAnswer,recordVisit,visitReward,duplicateExchangePreview,exchangeDuplicates} from './game.js?v=52';
+import {STORAGE_KEY,initialState,restoreState,parseCard,cardKey,buyPack,claimPack,dayInMadrid,triviaLifeStatus,startTrivia,spendGameLife,triviaMultiplier,comparisonMultiplier,awardTriviaAnswer,awardComparisonAnswer,recordVisit,revealPackCard,visitReward,duplicateExchangePreview,exchangeDuplicates} from './game.js?v=53';
 import {nextComparison} from './comparisons.js?v=18';
-import {formatBalance,exactBalance,packOdds,packCatalog,packDetail,packReel,cardRevealBadge,packResultActions,pct,gamesHub,gameLaunch,gameScore,gameResult,lifeAvailability,lifeRefill,quizAutoAdvanceEnabled,scheduleQuizAdvance} from './ui.js?v=51';
-import {createDropPanel} from './drop-preview.js?v=52';
+import {formatBalance,exactBalance,packOdds,packCatalog,packDetail,packReel,cardRevealBadge,packResultActions,pct,gamesHub,gameLaunch,gameScore,gameResult,lifeAvailability,lifeRefill,quizAutoAdvanceEnabled,scheduleQuizAdvance} from './ui.js?v=53';
+import {createDropPanel} from './drop-preview.js?v=53';
 
 const root=document.getElementById('pasaporte-preview');
 const main=document.getElementById('pp-main');
@@ -112,7 +112,7 @@ function collection(){
  <div class="pp-filters"><label>Rareza<select id="pp-rarity-filter"><option value="all">Todas las rarezas</option>${RARITIES.map(r=>`<option value="${r.id}" ${r.id===rarityFilter?'selected':''}>${r.name}</option>`).join('')}</select></label><label class="pp-holo-filter"><input type="checkbox" id="pp-holo-filter" ${onlyHolo?'checked':''}>Solo holográficas</label></div>
  <div class="pp-card-gallery">${filtered.map(c=>`<button type="button" class="pp-card-button" data-card="${c.key}" aria-label="${c.place.name}, ${c.rarity.name}, ${c.finish==='holo'?'holográfica':'normal'}">${travelCard(c.key,{small:true})}${state.owned[c.key]>1?`<span class="pp-copy-count">${state.owned[c.key]} copias</span>`:''}</button>`).join('')}</div>
  ${!filtered.length?`<div class="pp-empty">${icon('sparkles')}<h3>Tu próxima joya está por llegar.</h3><p>Aún no tienes cartas con este acabado y rareza.</p>${button('Descubrir sobres','packs','pp-button-secondary')}</div>`:''}
- <div class="pp-craft-banner"><span>${icon('plane')}</span><div><h3>Tus repetidas te llevan más lejos</h3><p>${exchange.copies} copias para canjear · ${exchange.coins} monedas por tus repetidas.</p></div><button type="button" class="pp-textbutton" data-action="exchange-menu" ${exchange.copies?'':'disabled'}>Canjear repetidas ${icon('arrow-up-right')}</button></div>
+ ${exchange.copies?`<div class="pp-craft-banner"><span>${icon('plane')}</span><div><h3>Copias antiguas</h3><p>${exchange.copies} copias para canjear · ${exchange.coins} monedas por tus repetidas.</p></div><button type="button" class="pp-textbutton" data-action="exchange-menu" ${exchange.copies?'':'disabled'}>Canjear copias antiguas ${icon('arrow-up-right')}</button></div>`:''}
  <p class="pp-hint">Cada lugar tiene una rareza fija y dos acabados: normal y holográfico.</p><div id="pp-drop-preview" data-location="collection"></div>`;
 }
 function opening(){
@@ -131,7 +131,8 @@ function opening(){
 function startPackSpin(){
  const pack=state.pendingPack;
  pack.stage='cards';
- pack.revealed=true;
+ pack.revealed=false;
+ revealPackCard(state);
  packLanding=!matchMedia('(prefers-reduced-motion: reduce)').matches;
  persist();render();resetScroll();
  if(packLanding)main.querySelector('[data-action="pack-land"]')?.focus({preventScroll:true});
@@ -183,7 +184,9 @@ function quiz(){
 }
 function renderBalances(){
  const account=dropPanel.account();
- const coinBalance=account?.coins??state.coins,mileBalance=account?.state.miles??state.miles;
+ const pending=state.pendingPack;
+ const hiddenCredit=account?.openingCredit??(packLanding?pending?.cards[pending.index].duplicateCoins??0:0);
+ const coinBalance=(account?.coins??state.coins)-hiddenCredit,mileBalance=account?.state.miles??state.miles;
  const coins=document.getElementById('pp-coins'),miles=document.getElementById('pp-miles');
  coins.textContent=practice?'∞':formatBalance(coinBalance);coins.parentElement.setAttribute('aria-label',practice?'Monedas ilimitadas de prueba':`${exactBalance(coinBalance)} monedas`);
  miles.textContent=formatBalance(mileBalance);miles.parentElement.setAttribute('aria-label',`${exactBalance(mileBalance)} millas`);
@@ -242,7 +245,7 @@ function oddsDialog(packId){
  openModal('Probabilidades · '+p.name,packOdds(p));
 }
 function raritiesDialog(){
- openModal('Rarezas de la colección',`<p class="pp-subtitle">Cada uno de los ${PLACES.length} lugares tiene una rareza fija y dos acabados. Hay ${EDITION_COUNT} ediciones para coleccionar.</p><div class="pp-rarity-guide">${RARITIES.map(r=>`<div>${rarityBadge(r)}<span>Canje por copia: ${r.exchangeCoins} monedas</span></div>`).join('')}</div><div class="pp-info-box"><strong>El brillo es una edición adicional</strong><p>Una holográfica tiene reflejos iridiscentes y aporta el doble de monedas al canjear una copia repetida. El lugar y la ilustración se mantienen.</p></div><p class="pp-hint">Ilustraciones generadas con IA para este prototipo.</p>${button('Ver probabilidades del sobre clásico','odds','pp-button-full','data-pack-id="wander"')}`);
+ openModal('Rarezas de la colección',`<p class="pp-subtitle">Cada uno de los ${PLACES.length} lugares tiene una rareza fija y dos acabados. Hay ${EDITION_COUNT} ediciones para coleccionar.</p><div class="pp-rarity-guide">${RARITIES.map(r=>`<div>${rarityBadge(r)}<span>Canje de copia antigua: ${r.exchangeCoins} monedas</span></div>`).join('')}</div><div class="pp-info-box"><strong>El brillo es una edición adicional</strong><p>Las nuevas duplicadas se convierten en la mitad del precio del sobre al revelarse. Las holográficas que ya tienes quedan fuera del sorteo.</p></div><p class="pp-hint">Ilustraciones generadas con IA para este prototipo.</p>${button('Ver probabilidades del sobre clásico','odds','pp-button-full','data-pack-id="wander"')}`);
 }
 function cardDialog(key,edition=null,trigger){
  const c=parseCard(key);if(!c)return;

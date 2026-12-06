@@ -1,6 +1,6 @@
-import {triviaMultiplier,comparisonMultiplier} from './game.js?v=52';
-import {gamesHub,gameLaunch,gameScore,gameResult,quizAutoAdvanceEnabled,scheduleQuizAdvance} from './ui.js?v=51';
-import {renderAccountCollection,renderAccountDaily,renderAccountPacks} from './account-packs.js?v=52';
+import {triviaMultiplier,comparisonMultiplier} from './game.js?v=53';
+import {cardRevealBadge,gamesHub,gameLaunch,gameScore,gameResult,quizAutoAdvanceEnabled,scheduleQuizAdvance} from './ui.js?v=53';
+import {renderAccountCollection,renderAccountDaily,renderAccountPacks} from './account-packs.js?v=53';
 
 const endpoint='./api/limited-drop';
 const operationKey='pasaporte:drop-operation';
@@ -33,7 +33,8 @@ export function createDropPanel({escape,renderCard,renderFallbackName,findPlace,
    return '<div class="pp-drop-card"><button type="button" class="pp-card-button" data-numbered-card="'+escape(opening.operationId)+'">'+
     renderCard(opening.cardKey,true,editionDetails(opening))+'</button></div>';
   }
-  return '<div class="pp-drop-card">'+renderCard(opening.cardKey)+'<p>Carta sin numerar</p></div>';
+  const badge=opening.duplicateCoins===undefined?'<p>Carta sin numerar</p>':cardRevealBadge({duplicate:true,duplicateCoins:opening.duplicateCoins},'normal');
+  return '<div class="pp-drop-card">'+renderCard(opening.cardKey)+badge+'</div>';
  }
 
  function action(label,name,{disabled=false,value,secondary=false}={}){
@@ -306,7 +307,7 @@ export function createDropPanel({escape,renderCard,renderFallbackName,findPlace,
    const data=await response.json();
    if(response.ok||response.status===409){
     preview=data;clear(operation);
-    message=data.error||(data.opening.serial===null?'Has recibido una carta normal.':'Has recibido una carta numerada.');
+    message=data.error||(data.opening.duplicateCoins!==undefined?'Carta duplicada canjeada automáticamente.':data.opening.serial===null?'Has recibido una carta normal.':'Has recibido una carta numerada.');
    }else{
     message=data.error||'No se pudo completar la apertura. Puedes reintentar.';
    }
@@ -482,7 +483,7 @@ export function createDropPanel({escape,renderCard,renderFallbackName,findPlace,
   if(followup)await accountPack(followup);
 
  }
- const account=()=>preview?.packs?{name:preview.account.username,state:preview.packs,coins:preview.balance,triviaLives:preview.trivia.triviaLives,gameView:playing?(preview.trivia.round.finished&&!reviewingTrivia(preview.trivia.round)?'result':'quiz'):null}:null;
+ const account=()=>preview?.packs?{name:preview.account.username,state:preview.packs,coins:preview.balance,openingCredit:landingReveal?preview.packs.pendingPack?.cards[preview.packs.pendingPack.index]?.duplicateCoins??0:0,triviaLives:preview.trivia.triviaLives,gameView:playing?(preview.trivia.round.finished&&!reviewingTrivia(preview.trivia.round)?'result':'quiz'):null}:null;
  function changeFilter(target){
   if(target.id==='pp-account-rarity')rarityFilter=target.value;
   else if(target.id==='pp-account-holo')onlyHolo=target.checked;

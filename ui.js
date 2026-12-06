@@ -11,7 +11,7 @@ export function packOdds(pack){
  <caption>Probabilidades · 1 carta por sobre</caption>
  <thead class="pp-sr"><tr><th scope="col">Rareza</th><th scope="col">Probabilidad</th></tr></thead>
  <tbody>${entries.map(({rarity,weight})=>`<tr><th scope="row"><span class="pp-odds-dot" style="--rarity-color:${rarity.color}" aria-hidden="true"></span>${rarity.name}</th><td>${pct(weight)}</td></tr>`).join('')}</tbody>
- </table><p class="pp-pack-finish"><span>Acabado holográfico: <strong>${percent.format(HOLO_CHANCE)}</strong></span><span>Normal: ${percent.format(1-HOLO_CHANCE)}</span></p><p class="pp-hint">Dentro de la rareza y el acabado que salgan, las cartas que te faltan tienen más opciones.</p>
+ </table><p class="pp-pack-finish"><span>Acabado holográfico: <strong>${percent.format(HOLO_CHANCE)}</strong></span><span>Normal: ${percent.format(1-HOLO_CHANCE)}</span></p><p class="pp-hint">Si ya tienes todas las holográficas de la rareza elegida, sale una normal. Dentro de la rareza y el acabado que salgan, las cartas que te faltan tienen más opciones.</p>
  </section>`;
 }
 
@@ -55,10 +55,10 @@ export function packReel(pack,action,result){
  <span class="pp-reel-skip">Saltar animación</span><span class="pp-reel-manual">Ver carta</span></button></div>`;
 }
 
-export function cardRevealBadge({duplicate,miles},finish){
+export function cardRevealBadge({duplicate,miles,duplicateCoins},finish){
  const kind=duplicate?'duplicate':'new';
  const label=duplicate?'Carta duplicada':'Nueva carta';
- const detail=duplicate?(miles?'+ '+exactBalance(miles)+' millas ya recibidas':'+1 copia para canjear'):'Añadida a tu pasaporte';
+ const detail=duplicate?(duplicateCoins!==undefined?'+ '+exactBalance(duplicateCoins)+' monedas abonadas':miles?'+ '+exactBalance(miles)+' millas ya recibidas':'+1 copia para canjear'):'Añadida a tu pasaporte';
  return `<div class="pp-card-reveal-badge" data-card-status="${kind}" role="status">
  <i data-lucide="${duplicate?'layers':'sparkles'}" aria-hidden="true"></i>
  <span><strong>${label}</strong><small>${detail}${finish==='holo'?' · Holográfica':''}</small></span></div>`;
