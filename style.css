@@ -288,7 +288,11 @@ button,select,input{font:inherit}button{cursor:pointer}button:disabled{cursor:de
 #pasaporte-preview .pp-travel-card .pp-edition{color:var(--atlas-trim)}
 #pasaporte-preview .pp-card-year{font-size:10px;line-height:1.35;color:var(--atlas-muted);overflow-wrap:anywhere}
 #pasaporte-preview .pp-travel-card:not(.pp-small-card) .pp-card-bottom{flex-direction:column;align-items:flex-start;gap:4px;text-align:left}
-#pasaporte-preview .pp-holo .pp-card-art:after{content:"";position:absolute;inset:-50%;pointer-events:none;background:linear-gradient(115deg,transparent 23%,#7ef3ff5e 32%,#e4afff70 39%,#fff9ba7a 47%,#abffc25e 54%,transparent 65%);mix-blend-mode:screen;transform:translateX(-10%) rotate(10deg);animation:pp-holo-sweep 5s ease-in-out 2 alternate}
+#pasaporte-preview .pp-holo .pp-card-art::after{
+ content:"";position:absolute;inset:-45%;pointer-events:none;
+ background:linear-gradient(112deg,transparent 23%,#30c9ff55 30%,#66edffb8 36%,#b195ffbf 41%,#fff8e9f2 48%,#ffb4e3ba 54%,#ffe48daf 60%,#80f3c470 65%,transparent 73%);
+ mix-blend-mode:screen;transform:translateX(-11%) rotate(10deg);animation:pp-holo-sweep 4s ease-in-out 2 alternate;
+}
 #pasaporte-preview .pp-holo-label{position:absolute;left:8px;bottom:8px;z-index:2;background:#fbf8e6e8;color:#21493f;border-radius:5px;padding:5px 7px;font-size:9px;letter-spacing:.8px;font-weight:800}
 #pasaporte-preview .pp-filters{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:21px}
 #pasaporte-preview .pp-filters>label{display:flex;flex-direction:column;gap:6px;font-size:11px;color:var(--pp-muted);flex:1}
@@ -379,6 +383,6 @@ button,select,input{font:inherit}button{cursor:pointer}button:disabled{cursor:de
 #pasaporte-preview .pp-error{background:#f8e4dc;color:var(--pp-red);padding:12px;border-radius:10px;font-size:12px;line-height:1.6;margin-bottom:15px}
 @keyframes pp-tear{to{transform:translate(60px,-40px) rotate(-18deg);opacity:0}}
 @keyframes pp-shake{0%,100%{transform:rotate(-5deg)}25%{transform:rotate(-7deg)}75%{transform:rotate(-3deg)}}
-@keyframes pp-holo-sweep{from{transform:translateX(-20%) rotate(10deg)}to{transform:translateX(25%) rotate(10deg)}}
+@keyframes pp-holo-sweep{from{transform:translateX(-34%) rotate(10deg)}to{transform:translateX(32%) rotate(10deg)}}
 @media(max-width:380px){#pasaporte-preview .pp-brand{font-size:20px;gap:5px;letter-spacing:-.8px}#pasaporte-preview .pp-mark{width:28px;height:28px}#pasaporte-preview .pp-wallet{font-size:12px;padding:7px;gap:4px}#pasaporte-preview .pp-miles{font-size:11px;padding:7px}#pasaporte-preview .pp-balances{gap:4px}#pasaporte-preview .pp-opening h1{font-size:27px}#pasaporte-preview .pp-small-card .pp-card-art{height:125px}#pasaporte-preview .pp-small-card .pp-card-name{font-size:16px}#pasaporte-preview .pp-small-card .pp-card-type{font-size:6px}#pasaporte-preview .pp-small-card .pp-edition{font-size:10px}#pasaporte-preview .pp-modal{padding:17px}#pasaporte-preview .pp-summary-grid{gap:6px}#pasaporte-preview .pp-pack-options button{font-size:11px}#pasaporte-preview .pp-filters .pp-holo-filter{padding-top:0}}
 @media(prefers-reduced-motion:reduce){#pasaporte-preview *{animation:none!important;transition:none!important}}

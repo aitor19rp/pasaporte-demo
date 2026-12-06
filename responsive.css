@@ -413,8 +413,14 @@ body{min-height:100vh;min-height:100svh}
  animation:none;
  transform:translate(var(--pp-holo-x,0%),var(--pp-holo-y,0%)) rotate(var(--pp-holo-angle,10deg));
 }
-#pasaporte-preview .pp-holo-motion-control{color:var(--pp-muted);font-size:12px;text-align:center}
-#pasaporte-preview .pp-holo-motion-control [data-holo-permission]{color:var(--pp-accent)}
+#pasaporte-preview .pp-opening-result .pp-holo,#pasaporte-preview .pp-modal-card .pp-holo{touch-action:pan-y pinch-zoom}
+#pasaporte-preview .pp-holo-motion-control,#pasaporte-preview .pp-holo-motion-control [data-holo-permission][hidden]{display:none}
+@media(any-pointer:coarse) and (prefers-reduced-motion:no-preference){
+ #pasaporte-preview .pp-holo-motion-control{display:grid;justify-items:center;gap:7px;margin:12px auto;color:var(--pp-accent);font-size:12px;line-height:1.45;text-align:center}
+ #pasaporte-preview .pp-holo-motion-control p{margin:0}
+ #pasaporte-preview .pp-holo-motion-control [data-holo-permission]:not([hidden]){background:var(--pp-soft);color:var(--pp-accent);border:1px solid #95b9a7}
+ #pasaporte-preview .pp-holo-motion-control [data-holo-permission-status]:empty{display:none}
+}
 @media(prefers-reduced-motion:reduce){
- #pasaporte-preview .pp-holo-motion-control{display:none}
+ #pasaporte-preview .pp-holo .pp-card-art::after{animation:none}
 }

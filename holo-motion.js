@@ -2,8 +2,12 @@ const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
 let permission;
 
 export function holoMotionControl(finish){
- if(finish!=='holo'||permission||typeof window.DeviceOrientationEvent?.requestPermission!=='function')return '';
- return '<div class="pp-holo-motion-control"><button type="button" class="pp-textbutton" data-holo-permission>Activar brillo al inclinar</button><span data-holo-permission-status role="status"></span></div>';
+ if(finish!=='holo')return '';
+ const canRequest=!permission&&typeof window.DeviceOrientationEvent?.requestPermission==='function';
+ return `<div class="pp-holo-motion-control">
+ <p>Desliza el dedo sobre la carta para mover el brillo.</p>
+ ${canRequest?`<button type="button" class="pp-button pp-button-secondary" data-holo-permission>Activar brillo al inclinar</button>
+ <span data-holo-permission-status role="status"></span>`:''}</div>`;
 }
 
 export function installHoloMotion(root){
@@ -23,18 +27,23 @@ export function installHoloMotion(root){
  }
 
  root.addEventListener('pointermove',event=>{
-  if(reducedMotion.matches||event.pointerType==='touch')return;
+  if(reducedMotion.matches)return;
   const card=event.target.closest('.pp-holo');
-  if(!card)return;
+  if(!card||(event.pointerType==='touch'&&!card.closest('.pp-opening-result, .pp-modal-card')))return;
   pointerCard=card;
   const rect=card.getBoundingClientRect();
   illuminate(card,(event.clientX-rect.left)/rect.width*2-1,(event.clientY-rect.top)/rect.height*2-1);
  },{passive:true});
- root.addEventListener('pointerout',event=>{
-  if(pointerCard?.contains(event.relatedTarget))return;
+ function releasePointer(){
   clear(pointerCard);
   pointerCard=null;
+ }
+ root.addEventListener('pointerout',event=>{
+  if(event.relatedTarget instanceof Node&&pointerCard?.contains(event.relatedTarget))return;
+  releasePointer();
  });
+ root.addEventListener('pointerup',event=>{if(event.pointerType==='touch')releasePointer();});
+ root.addEventListener('pointercancel',releasePointer);
 
  window.addEventListener('deviceorientation',event=>{
   if(reducedMotion.matches||document.hidden||pointerCard?.isConnected||!Number.isFinite(event.beta)||!Number.isFinite(event.gamma))return;
@@ -71,7 +80,7 @@ export function installHoloMotion(root){
    status.textContent='Inclina el móvil para mover el brillo.';
   }else{
    button.hidden=true;
-   status.textContent='El navegador no ha permitido usar el movimiento.';
+   status.textContent='Puedes mover el brillo deslizando el dedo.';
   }
  });
 
