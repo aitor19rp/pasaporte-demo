@@ -1,4 +1,4 @@
-import {RARITIES,HOLO_CHANCE,PACKS} from './data.js?v=33';
+import {RARITIES,HOLO_CHANCE,PACKS} from './data.js?v=35';
 
 const percent=new Intl.NumberFormat('es-ES',{style:'percent',maximumFractionDigits:2});
 export const pct=points=>percent.format(points/10000);
@@ -29,12 +29,21 @@ export function packCatalog(state,account,busy=false){
  </button>`).join('')}</div>`;
 }
 
-export function packReel(action,{disabled=false,auto=true}={}){
- const envelopes=Array.from({length:23},(_,index)=>`<span class="pp-reel-item" data-tone="${index%4}">✦</span>`).join('');
- return `<div class="pp-reel" data-auto="${auto&&!disabled}" aria-busy="${disabled}">
+export function packReel(pack,action,{disabled=false,auto=true,result=null}={}){
+ const entries=RARITIES.map((rarity,index)=>({rarity,weight:pack.odds[index]})).filter(entry=>entry.weight>0);
+ const envelopes=Array.from({length:23},(_,index)=>{
+  const winner=result&&index===20;
+  let pick=(index*3701)%10000;
+  const rarity=winner?result.rarity:entries.find(entry=>(pick-=entry.weight)<0).rarity;
+  return `<span class="pp-reel-item" style="--reel-color:${rarity.color}" ${winner?`data-reel-winner data-rarity="${rarity.id}" data-finish="${result.finish}"`:''}>
+  <span aria-hidden="true">✦</span><strong>${rarity.name}</strong>${winner&&result.finish==='holo'?'<small>Holográfica</small>':''}</span>`;
+ }).join('');
+ const label=result?'Ver carta':'Revelar carta';
+ return `<div class="pp-reel" data-auto="${auto&&!disabled}" data-landing="${Boolean(result)}" aria-busy="${disabled}">
  <div class="pp-reel-window" aria-hidden="true"><div class="pp-reel-track">${envelopes}</div><span class="pp-reel-marker"></span></div>
- <button type="button" class="pp-button pp-button-secondary pp-button-full" data-action="${action}" data-reel-reveal aria-label="Revelar carta" ${disabled?'disabled':''}>
- <span class="pp-reel-skip">Saltar animación</span><span class="pp-reel-manual">Revelar carta</span></button></div>`;
+ ${result?`<p class="pp-reel-outcome" role="status">${result.rarity.name}${result.finish==='holo'?' · Holográfica':''}</p>`:''}
+ <button type="button" class="pp-button pp-button-secondary pp-button-full" data-action="${action}" data-reel-reveal aria-label="${label}" ${disabled?'disabled':''}>
+ <span class="pp-reel-skip">${result?'Ver carta':'Saltar animación'}</span><span class="pp-reel-manual">${label}</span></button></div>`;
 }
 
 export function packDetail(pack,state,account,busy=false){

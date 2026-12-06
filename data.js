@@ -33,7 +33,7 @@ export const PACKS=[
  {id:'crossing',shortName:'Travesía',name:'Travesía épica',label:'SOBRE ÉPICO',subtitle:'Destinos para una ruta fuera de lo común.',cost:5000,color:'crossing',guarantee:'Una Épica o superior garantizada',odds:EPIC_SLOT_ODDS},
  {id:'summit',shortName:'Cumbre',name:'Ruta a la cumbre',label:'SOBRE LEGENDARIO',subtitle:'Los destinos más difíciles de encontrar.',cost:20000,color:'summit',guarantee:'Una Legendaria o superior garantizada',odds:LEGENDARY_SLOT_ODDS},
 ];
-const retiredAurora={id:'aurora',name:'Ruta de las auroras',label:'SOBRE HOLOGRÁFICO',color:'aurora',cost:600,guarantee:'Una holográfica garantizada'};
+const retiredAurora={id:'aurora',name:'Ruta de las auroras',label:'SOBRE HOLOGRÁFICO',color:'aurora',cost:600,odds:BASE_ODDS,guarantee:'Una holográfica garantizada'};
 export function purchasedPack(id){
  return id==='aurora'?retiredAurora:PACKS.find(pack=>pack.id===id);
 }

@@ -1,8 +1,8 @@
-import {PLACES,EDITION_COUNT,RARITIES,PACKS,purchasedPack} from './data.js?v=33';
-import {STORAGE_KEY,CRAFT_COST,initialState,restoreState,parseCard,cardKey,buyPack,claimPack,craftRare,dayInMadrid,triviaLifeStatus,startTrivia,spendGameLife,triviaMultiplier,comparisonMultiplier,awardTriviaAnswer,awardComparisonAnswer,recordVisit,visitReward,duplicateExchangePreview,exchangeDuplicates} from './game.js?v=33';
+import {PLACES,EDITION_COUNT,RARITIES,PACKS,purchasedPack} from './data.js?v=35';
+import {STORAGE_KEY,CRAFT_COST,initialState,restoreState,parseCard,cardKey,buyPack,claimPack,craftRare,dayInMadrid,triviaLifeStatus,startTrivia,spendGameLife,triviaMultiplier,comparisonMultiplier,awardTriviaAnswer,awardComparisonAnswer,recordVisit,visitReward,duplicateExchangePreview,exchangeDuplicates} from './game.js?v=35';
 import {nextComparison} from './comparisons.js?v=18';
-import {formatBalance,exactBalance,packOdds,packCatalog,packDetail,packReel,pct,gamesHub,gameLaunch,gameScore,gameResult,lifeAvailability,lifeRefill,quizAutoAdvanceEnabled,scheduleQuizAdvance} from './ui.js?v=34';
-import {createDropPanel} from './drop-preview.js?v=34';
+import {formatBalance,exactBalance,packOdds,packCatalog,packDetail,packReel,pct,gamesHub,gameLaunch,gameScore,gameResult,lifeAvailability,lifeRefill,quizAutoAdvanceEnabled,scheduleQuizAdvance} from './ui.js?v=35';
+import {createDropPanel} from './drop-preview.js?v=35';
 
 const root=document.getElementById('pasaporte-preview');
 const main=document.getElementById('pp-main');
@@ -19,7 +19,7 @@ try{
 let state=raw?restoreState(raw):initialState();
 let route=['explorar','juegos','coleccion','sobres'].includes(raw?.route)?raw.route:'explorar';
 let packChoice=null;
-let rarityFilter='all',onlyHolo=false,round=null,tearing=false,focusReturn=null;
+let rarityFilter='all',onlyHolo=false,round=null,tearing=false,packLanding=false,focusReturn=null;
 const icon=name=>`<i data-lucide="${name}" aria-hidden="true"></i>`;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let accountLayout='';
@@ -99,11 +99,19 @@ function opening(){
  if(p.stage==='summary')return packSummary();
  const result=p.cards[p.index];
  const title=pack.name+(p.cards.length>1?' · Carta '+(p.index+1)+' de '+p.cards.length:'');
- if(!p.revealed)return `<section class="pp-opening pp-opening-reel"><p class="pp-kicker">${title}</p><h1>Tu próximo destino</h1>${packReel('reveal-card')}</section>`;
+ if(!p.revealed)return `<section class="pp-opening pp-opening-reel"><p class="pp-kicker">${title}</p><h1>Tu próximo destino</h1>${packReel(pack,'reveal-card')}</section>`;
  const c=parseCard(result.key);
+ if(packLanding)return `<section class="pp-opening"><p class="pp-kicker">${title}</p><h1>Tu próximo destino</h1>${packReel(pack,'pack-land',{result:c})}</section>`;
  return `<section class="pp-opening pp-opening-result" style="--reveal-tone:${c.rarity.color}"><p class="pp-kicker">${title}</p><h1>${c.place.name}</h1>
- <button type="button" class="pp-flip is-revealed ${c.finish==='holo'?'has-holo':''}" data-action="reveal-card" data-rarity="${c.rarity.id}" disabled aria-label="${c.place.name}, ${c.rarity.name}"><div class="pp-flip-inner"><div class="pp-card-front">${travelCard(result.key)}</div></div></button>
+ <button type="button" class="pp-flip is-revealed ${c.finish==='holo'?'has-holo':''}" data-action="reveal-card" data-rarity="${c.rarity.id}" data-finish="${c.finish}" disabled aria-label="${c.place.name}, ${c.rarity.name}"><div class="pp-flip-inner"><div class="pp-card-front">${travelCard(result.key)}</div></div></button>
  <div id="pp-reveal-controls">${revealControls(result,p)}</div></section>`;
+}
+function showPackResult(){
+ resetScroll();
+ main.querySelector('.pp-opening-result').classList.add('pp-reveal-arrival');
+ main.querySelector('[data-action="next-card"]').focus({preventScroll:true});
+ const c=parseCard(state.pendingPack.cards[state.pendingPack.index].key);
+ announce(`${c.place.name}: ${c.rarity.name}${c.finish==='holo'?', holográfica':''}.`);
 }
 function revealControls(result,p){
  const c=parseCard(result.key);
@@ -215,7 +223,7 @@ root.addEventListener('submit',e=>{
  e.preventDefault();dropPanel.submitAccount(e.target);
 });
 root.addEventListener('animationend',e=>{
- if(e.animationName==='pp-envelope-reel')e.target.closest('.pp-reel')?.querySelector('[data-reel-reveal]:enabled')?.click();
+ if(['pp-envelope-reel','pp-envelope-land'].includes(e.animationName))e.target.closest('.pp-reel')?.querySelector('[data-reel-reveal]:enabled')?.click();
 });
 root.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b||!root.contains(b)||b.disabled)return;
@@ -274,6 +282,7 @@ root.addEventListener('click',e=>{
    case 'drop-pack-buy':
    case 'drop-pack-tear':
    case 'drop-pack-reveal':
+   case 'drop-pack-land':
    case 'drop-pack-next':
    case 'drop-pack-exchange':
    case 'drop-pack-craft':
@@ -298,12 +307,14 @@ root.addEventListener('click',e=>{
    case 'reveal-card':{
     const p=state.pendingPack;
     if(!p||p.stage!=='cards'||p.revealed)return;
-    p.revealed=true;persist();render();resetScroll();
-    main.querySelector('.pp-opening-result').classList.add('pp-reveal-arrival');
-    main.querySelector('[data-action="next-card"]').focus({preventScroll:true});
-    const c=parseCard(p.cards[p.index].key);
-    announce(`${c.place.name}: ${c.rarity.name}${c.finish==='holo'?', holográfica':''}.`);
+    packLanding=!matchMedia('(prefers-reduced-motion: reduce)').matches;
+    p.revealed=true;persist();render();
+    if(packLanding){main.querySelector('[data-action="pack-land"]')?.focus({preventScroll:true});break;}
+    showPackResult();
     break;
+   }
+   case 'pack-land':{
+    packLanding=false;render();showPackResult();break;
    }
    case 'next-card':{const p=state.pendingPack;if(!p||!p.revealed||p.stage!=='cards')return;if(p.index+1<p.cards.length){p.index++;p.revealed=false;}else p.stage='summary';persist();render();resetScroll();break;}
    case 'finish-pack':state=claimPack(state);route='coleccion';rarityFilter='all';onlyHolo=false;persist();render();resetScroll();break;

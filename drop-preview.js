@@ -1,6 +1,6 @@
-import {triviaMultiplier,comparisonMultiplier} from './game.js?v=33';
-import {gamesHub,gameLaunch,gameScore,gameResult,quizAutoAdvanceEnabled,scheduleQuizAdvance} from './ui.js?v=34';
-import {renderAccountCollection,renderAccountDaily,renderAccountPacks} from './account-packs.js?v=34';
+import {triviaMultiplier,comparisonMultiplier} from './game.js?v=35';
+import {gamesHub,gameLaunch,gameScore,gameResult,quizAutoAdvanceEnabled,scheduleQuizAdvance} from './ui.js?v=35';
+import {renderAccountCollection,renderAccountDaily,renderAccountPacks} from './account-packs.js?v=35';
 
 const endpoint='./api/limited-drop';
 const operationKey='pasaporte:drop-operation';
@@ -10,7 +10,7 @@ export function createDropPanel({escape,renderCard,renderFallbackName,findPlace,
  let playing=false,showFeedback=false,reviewedQuestion=null,gameMessage='';
  let leaderboard=null,leaderboardOpen=false,leaderboardBusy=false,leaderboardMessage='';
  let formMode=null,accountMessage='',accountName='';
- let selectedPack=null,packMessage='',rarityFilter='all',onlyHolo=false,animateReveal=false;
+ let selectedPack=null,packMessage='',rarityFilter='all',onlyHolo=false,animateReveal=false,landingReveal=false;
  const accountPackKey=(username,packId)=>'pasaporte:account-pack:'+username+':'+packId;
  const pendingKey=()=>preview?.account?operationKey+':'+preview.account.username:operationKey;
 
@@ -223,7 +223,7 @@ export function createDropPanel({escape,renderCard,renderFallbackName,findPlace,
    (last?'<h3>Última apertura</h3>'+card(last):'')+(!preview.packs?accountPanel():'')+'</section>';
   const regular=preview.packs?'<section class="pp-drop-panel" aria-label="Sobres de la cuenta"><h2>Sobres de la cuenta</h2>'+
     '<p>Saldo de cuenta: <strong>'+balance+'</strong> monedas.</p>'+
-    renderAccountPacks({state:preview.packs,selected:selectedPack,busy,renderCard,renderPack,animateReveal,autoReveal:!packMessage})+
+    renderAccountPacks({state:preview.packs,selected:selectedPack,busy,renderCard,renderPack,animateReveal,landingReveal,autoReveal:!packMessage})+
     '<p role="status">'+escape(packMessage)+'</p></section>':'';
   if(regular){
    if(selectedPack||preview.packs.pendingPack)panel.innerHTML=regular;
@@ -402,6 +402,11 @@ export function createDropPanel({escape,renderCard,renderFallbackName,findPlace,
 
  async function accountPack(action,choice){
   if(busy||!preview?.packs)return;
+  if(action==='land'){
+   landingReveal=false;animateReveal=true;render();
+   document.querySelector('[data-action="drop-pack-next"]:enabled')?.focus({preventScroll:true});
+   return;
+  }
   if(action==='select'||action==='back'){
    const previous=selectedPack;
    selectedPack=action==='select'?choice:null;
@@ -433,7 +438,9 @@ export function createDropPanel({escape,renderCard,renderFallbackName,findPlace,
    const response=await fetch(endpoint+'/packs/'+path,{method:'POST'});
    const result=await response.json();
    if(result.state){
-    animateReveal=response.ok&&action==='reveal'&&!pending?.revealed&&result.state.pendingPack?.cards[pending.index]!=null;
+    const revealed=response.ok&&action==='reveal'&&!pending?.revealed&&result.state.pendingPack?.cards[pending.index]!=null;
+    landingReveal=revealed&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
+    animateReveal=revealed&&!landingReveal;
     preview={...preview,packs:result.state,balance:result.state.coins};
    }
    if(response.ok&&action==='finish')selectedPack=choice==='repeat'&&!['aurora','welcome'].includes(pending.packId)?pending.packId:null;
@@ -450,7 +457,7 @@ export function createDropPanel({escape,renderCard,renderFallbackName,findPlace,
    packMessage='No se pudo confirmar la solicitud. Puedes volver a intentarlo.';
   }finally{
    busy=false;render();
-   const nextAction=action==='reveal'?'next':action==='next'||action==='tear'?'reveal':null;
+   const nextAction=action==='reveal'?(landingReveal?'land':'next'):action==='next'||action==='tear'?'reveal':null;
    const next=nextAction&&document.querySelector('[data-action="drop-pack-'+nextAction+'"]:enabled');
    if(next){window.scrollTo(0,0);next.focus({preventScroll:true});}
   }
@@ -465,5 +472,5 @@ export function createDropPanel({escape,renderCard,renderFallbackName,findPlace,
   return true;
  }
 
- return {resetPackSelection:()=>{selectedPack=null;},render,refresh,checkUpdates,open,play,leaderboardAction,accountAction,submitAccount,accountPack,account,changeFilter,numberedCard,limitedExample};
+ return {resetPackSelection:()=>{selectedPack=null;landingReveal=false;},render,refresh,checkUpdates,open,play,leaderboardAction,accountAction,submitAccount,accountPack,account,changeFilter,numberedCard,limitedExample};
 }
