@@ -1,3 +1,4 @@
+import {holoMotionControl} from './holo-motion.js?v=1';
 import {PACKS,PLACES,RARITIES,purchasedPack} from './data.js?v=46';
 import {cardKey,CRAFT_COST,parseCard,VISIT_CYCLE,visitReward} from './game.js?v=46';
 
@@ -25,7 +26,7 @@ export function renderAccountPacks({state,selected,busy,renderCard,renderPack,an
   return '<section class="pp-opening pp-opening-result'+(animateReveal?' pp-reveal-arrival':'')+'" style="--reveal-tone:'+reading.rarity.color+
    '" data-card-status="'+(current.duplicate?'duplicate':'new')+'"><p class="pp-kicker">'+title+'</p>'+cardRevealBadge(current,reading.finish)+
    '<div class="pp-flip is-revealed" data-rarity="'+reading.rarity.id+'" data-finish="'+reading.finish+'"><div class="pp-flip-inner"><div class="pp-card-front">'+renderCard(current.key,false)+'</div></div></div>'+
-   '<h2 tabindex="-1">'+reading.place.name+'</h2>'+
+   '<h2 tabindex="-1">'+reading.place.name+'</h2>'+holoMotionControl(reading.finish)+
    (pending.cards.length===1?packResultActions(pack,state,{account:true,busy}):
     button(pending.index+1<pending.cards.length?'Siguiente carta':'Ver las tres cartas','next'))+'</section>';
 

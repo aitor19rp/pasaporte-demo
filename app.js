@@ -1,12 +1,14 @@
+import {holoMotionControl,installHoloMotion} from './holo-motion.js?v=1';
 import {PLACES,EDITION_COUNT,RARITIES,PACKS,purchasedPack} from './data.js?v=46';
 import {STORAGE_KEY,CRAFT_COST,initialState,restoreState,parseCard,cardKey,buyPack,claimPack,craftRare,dayInMadrid,triviaLifeStatus,startTrivia,spendGameLife,triviaMultiplier,comparisonMultiplier,awardTriviaAnswer,awardComparisonAnswer,recordVisit,visitReward,duplicateExchangePreview,exchangeDuplicates} from './game.js?v=46';
 import {nextComparison} from './comparisons.js?v=18';
 import {formatBalance,exactBalance,packOdds,packCatalog,packDetail,packReel,cardRevealBadge,packResultActions,pct,gamesHub,gameLaunch,gameScore,gameResult,lifeAvailability,lifeRefill,quizAutoAdvanceEnabled,scheduleQuizAdvance} from './ui.js?v=46';
-import {createDropPanel} from './drop-preview.js?v=46';
+import {createDropPanel} from './drop-preview.js?v=47';
 
 const root=document.getElementById('pasaporte-preview');
 const main=document.getElementById('pp-main');
 const modal=document.getElementById('pp-modal');
+installHoloMotion(root);
 const accountEnabled=root.hasAttribute('data-drop-preview');
 const practice=!accountEnabled&&new URLSearchParams(location.search).get('pruebas')==='1';
 const storageKey=practice?STORAGE_KEY+':pruebas':STORAGE_KEY;
@@ -124,7 +126,7 @@ function opening(){
  if(packLanding)return `<section class="pp-opening"><p class="pp-kicker">${title}</p><h1>Tu próximo destino</h1>${packReel(pack,'pack-land',c)}</section>`;
  return `<section class="pp-opening pp-opening-result" data-card-status="${result.duplicate?'duplicate':'new'}" style="--reveal-tone:${c.rarity.color}"><p class="pp-kicker">${title}</p>${cardRevealBadge(result,c.finish)}
  <button type="button" class="pp-flip is-revealed ${c.finish==='holo'?'has-holo':''}" data-action="reveal-card" data-rarity="${c.rarity.id}" data-finish="${c.finish}" disabled aria-label="${c.place.name}, ${c.rarity.name}"><div class="pp-flip-inner"><div class="pp-card-front">${travelCard(result.key)}</div></div></button>
- <h1 tabindex="-1">${c.place.name}</h1><div id="pp-reveal-controls">${revealControls(p,pack)}</div></section>`;
+ <h1 tabindex="-1">${c.place.name}</h1>${holoMotionControl(c.finish)}<div id="pp-reveal-controls">${revealControls(p,pack)}</div></section>`;
 }
 function startPackSpin(){
  const pack=state.pendingPack;
@@ -245,7 +247,7 @@ function raritiesDialog(){
 function cardDialog(key,edition=null,trigger){
  const c=parseCard(key);if(!c)return;
  const owned=(dropPanel.account()?.state??state).owned[key];
- openModal(esc(edition?.name??c.place.name),`<div class="pp-modal-card">${travelCard(key,{edition})}</div><p class="pp-fact">${c.place.fact}</p><div class="pp-detail-meta"><div>Continente<strong>${c.place.continent}</strong></div><div>Edición<strong>${c.rarity.name}</strong></div><div>Acabado<strong>${c.finish==='holo'?'Holográfica':'Normal'}</strong></div></div> ${edition?.serial===null?`<p class="pp-hint">Vista previa de la tirada. ${pct(edition.chance)} de probabilidad por apertura · ${edition.price} monedas. El número se asigna al conseguir la carta.</p>`:edition?'':`<p class="pp-hint">${owned?'Esta edición ya está en tu colección.':'Ejemplo de edición de la colección.'}</p>`}`,trigger);
+ openModal(esc(edition?.name??c.place.name),`<div class="pp-modal-card">${travelCard(key,{edition})}</div>${holoMotionControl(c.finish)}<p class="pp-fact">${c.place.fact}</p><div class="pp-detail-meta"><div>Continente<strong>${c.place.continent}</strong></div><div>Edición<strong>${c.rarity.name}</strong></div><div>Acabado<strong>${c.finish==='holo'?'Holográfica':'Normal'}</strong></div></div> ${edition?.serial===null?`<p class="pp-hint">Vista previa de la tirada. ${pct(edition.chance)} de probabilidad por apertura · ${edition.price} monedas. El número se asigna al conseguir la carta.</p>`:edition?'':`<p class="pp-hint">${owned?'Esta edición ya está en tu colección.':'Ejemplo de edición de la colección.'}</p>`}`,trigger);
 }
 function craftDialog(){
  openModal('Elige tu próxima carta Rara',`<p class="pp-subtitle">Elige una edición normal que aún no tengas. Cuesta ${CRAFT_COST} millas.</p><div class="pp-craft-balance">${icon('plane')} Tienes ${state.miles} millas</div><div class="pp-craft-list">${PLACES.filter(p=>p.rarity==='rare').map(p=>{const owned=Boolean(state.owned[cardKey(p.id,'rare')]);return `<div><img src="${p.art}" alt=""><div><strong>${p.name}</strong><span>Rara · normal</span></div><button type="button" class="pp-button pp-button-secondary" data-craft="${p.id}" ${owned||state.miles<CRAFT_COST?'disabled':''}>${owned?'Conseguida':'Canjear · 80'}</button></div>`;}).join('')}</div>`);
