@@ -36,7 +36,7 @@ export function gamesHub({lives,nextAt,bests,trivia,comparison}){
  <article class="pp-drop-panel pp-game-card"><img src="assets/photo-paris.jpg" alt=""><div class="pp-game-card-body">
  <h2>Trivia de viajes</h2><p>Récord personal: <strong>${bests?.trivia??0}</strong></p><p>Gana monedas por acierto y aumenta el multiplicador con tu racha. Un fallo acaba la partida.</p>${trivia}</div></article>
  <article class="pp-drop-panel pp-game-card"><img src="assets/art-rio.jpg" alt=""><div class="pp-game-card-body">
- <h2>Mayor o menor</h2><p>Récord personal: <strong>${bests?.comparison??0}</strong></p><p>Compara alturas y fechas, encadena aciertos y gana hasta 200 monedas por ronda. Un fallo acaba la partida.</p>${comparison}</div></article>
+ <h2>Mayor o menor</h2><p>Récord personal: <strong>${bests?.comparison??0}</strong></p><p>Compara alturas y fechas, encadena aciertos y gana monedas por cada acierto. Un fallo acaba la partida.</p>${comparison}</div></article>
  </div>`;
 }
 

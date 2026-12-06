@@ -1,5 +1,5 @@
-import {triviaMultiplier} from './game.js?v=12';
-import {gamesHub,gameScore,gameResult,quizAutoAdvanceEnabled,scheduleQuizAdvance} from './ui.js?v=23';
+import {triviaMultiplier,comparisonMultiplier} from './game.js?v=25';
+import {gamesHub,gameScore,gameResult,quizAutoAdvanceEnabled,scheduleQuizAdvance} from './ui.js?v=25';
 import {renderAccountCollection,renderAccountDaily,renderAccountPacks} from './account-packs.js?v=9';
 
 const endpoint='./api/limited-drop';
@@ -151,7 +151,7 @@ export function createDropPanel({escape,renderCard,renderFallbackName,findPlace,
     '</div>'+leave;
   }
   const score=playing&&(!round.finished||reviewingTrivia(round))?
-   gameScore(round.reward,round.score,triviaMultiplier(round.score)):'';
+   gameScore(round.reward,round.score,(isComparison?comparisonMultiplier:triviaMultiplier)(round.score)):'';
   const heading=playing?(isComparison?'Mayor o menor':'Trivia de viajes'):'Juegos';
   return '<section class="pp-drop-trivia" aria-label="'+heading+'">'+(playing&&(!round.finished||reviewingTrivia(round))?'<h2>'+heading+'</h2>':'')+score+content+
    (gameMessage?'<p role="status">'+escape(gameMessage)+'</p>':'')+'</section>';
@@ -336,10 +336,15 @@ export function createDropPanel({escape,renderCard,renderFallbackName,findPlace,
    default:return;
   }
   generation++;busy=true;gameMessage='';render();
-  try{
+  const send=async()=>{
    const response=await fetch(endpoint+'/trivia/'+path,{method:'POST'});
-   const snapshot=await response.json();
-   if(!response.ok){gameMessage=snapshot.error||'No se pudo completar la jugada.';return;}
+   if(response.status>=500)throw new Error('Respuesta temporal del servidor.');
+   return {ok:response.ok,snapshot:await response.json()};
+  };
+  try{
+   // Keep the operation ID and answer unchanged if the first response was lost.
+   const {ok,snapshot}=await send().catch(()=>send());
+   if(!ok){gameMessage=snapshot.error||'No se pudo completar la jugada.';return;}
    preview={...preview,balance:snapshot.balance,trivia:snapshot,packs:preview.packs?{...preview.packs,coins:snapshot.balance}:null};
    playing=actionName!=='drop-trivia-exit';
    showFeedback=actionName==='drop-trivia-answer';

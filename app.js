@@ -1,8 +1,8 @@
 import {PLACES,EDITION_COUNT,RARITIES,PACKS} from './data.js?v=8';
-import {STORAGE_KEY,CRAFT_COST,initialState,restoreState,parseCard,cardKey,buyPack,claimPack,craftRare,dayInMadrid,triviaLifeStatus,startTrivia,spendGameLife,triviaMultiplier,awardTriviaAnswer,awardComparisonAnswer,recordVisit,visitReward,duplicateExchangePreview,exchangeDuplicates} from './game.js?v=20';
+import {STORAGE_KEY,CRAFT_COST,initialState,restoreState,parseCard,cardKey,buyPack,claimPack,craftRare,dayInMadrid,triviaLifeStatus,startTrivia,spendGameLife,triviaMultiplier,comparisonMultiplier,awardTriviaAnswer,awardComparisonAnswer,recordVisit,visitReward,duplicateExchangePreview,exchangeDuplicates} from './game.js?v=25';
 import {nextComparison} from './comparisons.js?v=18';
-import {formatBalance,exactBalance,packOdds,pct,gamesHub,gameScore,gameResult,lifeAvailability,lifeRefill,quizAutoAdvanceEnabled,scheduleQuizAdvance} from './ui.js?v=23';
-import {createDropPanel} from './drop-preview.js?v=23';
+import {formatBalance,exactBalance,packOdds,pct,gamesHub,gameScore,gameResult,lifeAvailability,lifeRefill,quizAutoAdvanceEnabled,scheduleQuizAdvance} from './ui.js?v=25';
+import {createDropPanel} from './drop-preview.js?v=25';
 
 const root=document.getElementById('pasaporte-preview');
 const main=document.getElementById('pp-main');
@@ -149,7 +149,7 @@ function quiz(){
 
  const feedback=round.reviewingMiss?'Respuesta incorrecta':`¡Correcto! +${round.answerReward} monedas`;
  const hint='Gana monedas por cada acierto. Un fallo termina la partida.';
- return `<div class="pp-quiz-layout ${isComparison?'pp-comparison-layout':''}"><div class="pp-quiz-top"><button type="button" class="pp-back" data-action="games">${icon('arrow-left')} Salir del reto</button>${difficulty?`<span>${difficulty}</span>`:''}${gameScore(round.reward,round.score,triviaMultiplier(round.score))}</div>${isComparison?comparison(q,answered):`<img class="pp-question-photo" src="${visual}" alt="${place.photo?'Lugar de la pregunta':'Ilustración del lugar de la pregunta'}">`}<div class="pp-quiz-body">${isComparison?'':`<h2 class="pp-question">${q.text}</h2>`}<div class="pp-answers">${q.answers.map((a,i)=>`<button type="button" class="pp-answer ${answered&&i===q.correct?'pp-answer-correct':''} ${answered&&i===round.selected&&i!==q.correct?'pp-answer-wrong':''}" data-answer="${i}" ${answered?'disabled':''}><span class="pp-answer-letter">${String.fromCharCode(65+i)}</span>${a}${answered&&i===q.correct?icon('check')+'<span class="pp-sr"> · Respuesta correcta</span>':answered&&i===round.selected?'<span class="pp-sr"> · Tu respuesta incorrecta</span>':''}</button>`).join('')}</div>${answered?`<div class="pp-feedback" role="status"><strong>${feedback}</strong>${q.fact||''}${button(last||round.reviewingMiss?'Ver resultado':'Siguiente pregunta '+icon('arrow-right'),'quiz-next','pp-button-full')}</div>`:`<p class="pp-hint">${hint}</p>`}</div></div>`;
+ return `<div class="pp-quiz-layout ${isComparison?'pp-comparison-layout':''}"><div class="pp-quiz-top"><button type="button" class="pp-back" data-action="games">${icon('arrow-left')} Salir del reto</button>${difficulty?`<span>${difficulty}</span>`:''}${gameScore(round.reward,round.score,(isComparison?comparisonMultiplier:triviaMultiplier)(round.score))}</div>${isComparison?comparison(q,answered):`<img class="pp-question-photo" src="${visual}" alt="${place.photo?'Lugar de la pregunta':'Ilustración del lugar de la pregunta'}">`}<div class="pp-quiz-body">${isComparison?'':`<h2 class="pp-question">${q.text}</h2>`}<div class="pp-answers">${q.answers.map((a,i)=>`<button type="button" class="pp-answer ${answered&&i===q.correct?'pp-answer-correct':''} ${answered&&i===round.selected&&i!==q.correct?'pp-answer-wrong':''}" data-answer="${i}" ${answered?'disabled':''}><span class="pp-answer-letter">${String.fromCharCode(65+i)}</span>${a}${answered&&i===q.correct?icon('check')+'<span class="pp-sr"> · Respuesta correcta</span>':answered&&i===round.selected?'<span class="pp-sr"> · Tu respuesta incorrecta</span>':''}</button>`).join('')}</div>${answered?`<div class="pp-feedback" role="status"><strong>${feedback}</strong>${q.fact||''}${button(last||round.reviewingMiss?'Ver resultado':'Siguiente pregunta '+icon('arrow-right'),'quiz-next','pp-button-full')}</div>`:`<p class="pp-hint">${hint}</p>`}</div></div>`;
 }
 function renderBalances(){
  const account=dropPanel.account();
@@ -189,7 +189,7 @@ function gameIntro(mode,trigger){
  const rules=compare?[
   'Compara alturas, hitos históricos y fechas de Patrimonio Mundial. El segundo valor permanece oculto.',
   'Al acertar, el segundo destino se convierte en la referencia de la siguiente ronda.',
-  'Gana 100 monedas al inicio y hasta 200 por acierto al aumentar tu racha.',
+  'Gana 200 monedas por acierto. A partir del cuarto acierto ganas 240 y desde el duodécimo, 280.',
  ]:[
   'Elige una de las cuatro respuestas para cada pregunta de viajes.',
   'Cada acierto vale 60, 72 o 90 monedas según la dificultad, antes del multiplicador.',

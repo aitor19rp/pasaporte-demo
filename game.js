@@ -90,8 +90,11 @@ export function startTrivia(state,now=Date.now(),rng=randomUnit){
 export function triviaMultiplier(streak){
  return (10+2*Math.min(5,Number(streak>=3)+Math.floor(streak/5)))/10;
 }
+export function comparisonMultiplier(streak){
+ return streak>=11?1.4:streak>=3?1.2:1;
+}
 export function awardComparisonAnswer(state,correct,streak){
- const reward=correct?Math.round(100*triviaMultiplier(streak+1)):0;
+ const reward=correct?Math.round(200*comparisonMultiplier(streak)):0;
  return {state:{...state,coins:state.coins+reward},reward};
 }
 export function awardTriviaAnswer(state,question,answer,streak){
