@@ -1,9 +1,9 @@
 import {holoMotionControl,installHoloMotion} from './holo-motion.js?v=3';
-import {PLACES,EDITION_COUNT,RARITIES,PACKS,purchasedPack} from './data.js?v=46';
-import {STORAGE_KEY,CRAFT_COST,initialState,restoreState,parseCard,cardKey,buyPack,claimPack,craftRare,dayInMadrid,triviaLifeStatus,startTrivia,spendGameLife,triviaMultiplier,comparisonMultiplier,awardTriviaAnswer,awardComparisonAnswer,recordVisit,visitReward,duplicateExchangePreview,exchangeDuplicates} from './game.js?v=46';
+import {PLACES,EDITION_COUNT,RARITIES,PACKS,purchasedPack} from './data.js?v=51';
+import {STORAGE_KEY,CRAFT_COST,initialState,restoreState,parseCard,cardKey,buyPack,claimPack,craftRare,dayInMadrid,triviaLifeStatus,startTrivia,spendGameLife,triviaMultiplier,comparisonMultiplier,awardTriviaAnswer,awardComparisonAnswer,recordVisit,visitReward,duplicateExchangePreview,exchangeDuplicates} from './game.js?v=51';
 import {nextComparison} from './comparisons.js?v=18';
-import {formatBalance,exactBalance,packOdds,packCatalog,packDetail,packReel,cardRevealBadge,packResultActions,pct,gamesHub,gameLaunch,gameScore,gameResult,lifeAvailability,lifeRefill,quizAutoAdvanceEnabled,scheduleQuizAdvance} from './ui.js?v=46';
-import {createDropPanel} from './drop-preview.js?v=50';
+import {formatBalance,exactBalance,packOdds,packCatalog,packDetail,packReel,cardRevealBadge,packResultActions,pct,gamesHub,gameLaunch,gameScore,gameResult,lifeAvailability,lifeRefill,quizAutoAdvanceEnabled,scheduleQuizAdvance} from './ui.js?v=51';
+import {createDropPanel} from './drop-preview.js?v=51';
 
 const root=document.getElementById('pasaporte-preview');
 const main=document.getElementById('pp-main');
@@ -70,7 +70,7 @@ function dailyDialog(){
 }
 function exchangeDialog(){
  const preview=duplicateExchangePreview(state);
- openModal('Canjea repetidas por millas',`<p class="pp-subtitle">Tienes ${preview.copies} copias adicionales. Conservas siempre una de cada edición.</p><div class="pp-exchange-list">${preview.items.map(item=>{const c=parseCard(item.key);return `<div><span><strong>${c.place.name}</strong><small>${c.rarity.name} · ${c.finish==='holo'?'holográfica':'normal'} · ${item.copies} ${item.copies===1?'copia':'copias'}</small></span><b>+${item.miles} millas</b></div>`;}).join('')}</div><div class="pp-info-box">Total del canje: <strong>${preview.miles} millas</strong></div>${preview.copies?button('Confirmar canje · '+preview.miles+' millas','exchange-confirm','pp-button-full'):''}<p class="pp-hint">Las copias canjeadas salen de tu inventario. Las millas te permiten elegir una carta Rara que te falte.</p>`);
+ openModal('Canjea repetidas por monedas',`<p class="pp-subtitle">Tienes ${preview.copies} copias adicionales. Conservas siempre una de cada edición.</p><div class="pp-exchange-list">${preview.items.map(item=>{const c=parseCard(item.key);return `<div><span><strong>${c.place.name}</strong><small>${c.rarity.name} · ${c.finish==='holo'?'holográfica':'normal'} · ${item.copies} ${item.copies===1?'copia':'copias'}</small></span><b>+${item.coins} monedas</b></div>`;}).join('')}</div><div class="pp-info-box">Total del canje: <strong>${preview.coins} monedas</strong></div>${preview.copies?button('Confirmar canje · '+preview.coins+' monedas','exchange-confirm','pp-button-full'):''}<p class="pp-hint">Las copias canjeadas salen de tu inventario. Puedes usar las monedas para abrir sobres.</p>`);
 }
 function currencyGuide(){
  return `<section class="pp-currency-guide" aria-labelledby="pp-currency-guide-title">
@@ -78,12 +78,12 @@ function currencyGuide(){
  <div class="pp-currency-guide-items">
   <article><span class="pp-currency-icon pp-currency-coins">${icon('coins')}</span><div>
    <h3>Cómo conseguir monedas</h3>
-   <p>Recibe monedas al entrar cada día y por cada acierto en Trivia o Mayor o menor. Úsalas para abrir sobres.</p>
+   <p>Recibe monedas al entrar cada día, al acertar en los juegos y al canjear cartas repetidas. Úsalas para abrir sobres.</p>
    ${button('Ir a Juegos '+icon('arrow-right'),'games','pp-currency-link')}
   </div></article>
   <article><span class="pp-currency-icon pp-currency-miles">${icon('plane')}</span><div>
    <h3>Para qué sirven las millas</h3>
-   <p>Canjea copias repetidas por millas en Mi pasaporte. Por ${CRAFT_COST} millas puedes elegir una carta Rara normal que te falte.</p>
+   <p>Consigue millas al completar la ruta de 30 días. Por ${CRAFT_COST} millas puedes elegir una carta Rara normal que te falte.</p>
    ${button('Ir a Mi pasaporte '+icon('arrow-right'),'collection','pp-currency-link')}
   </div></article>
  </div></section>`;
@@ -118,7 +118,7 @@ function collection(){
  <div class="pp-filters"><label>Rareza<select id="pp-rarity-filter"><option value="all">Todas las rarezas</option>${RARITIES.map(r=>`<option value="${r.id}" ${r.id===rarityFilter?'selected':''}>${r.name}</option>`).join('')}</select></label><label class="pp-holo-filter"><input type="checkbox" id="pp-holo-filter" ${onlyHolo?'checked':''}>Solo holográficas</label></div>
  <div class="pp-card-gallery">${filtered.map(c=>`<button type="button" class="pp-card-button" data-card="${c.key}" aria-label="${c.place.name}, ${c.rarity.name}, ${c.finish==='holo'?'holográfica':'normal'}">${travelCard(c.key,{small:true})}${state.owned[c.key]>1?`<span class="pp-copy-count">${state.owned[c.key]} copias</span>`:''}</button>`).join('')}</div>
  ${!filtered.length?`<div class="pp-empty">${icon('sparkles')}<h3>Tu próxima joya está por llegar.</h3><p>Aún no tienes cartas con este acabado y rareza.</p>${button('Descubrir sobres','packs','pp-button-secondary')}</div>`:''}
- <div class="pp-craft-banner"><span>${icon('plane')}</span><div><h3>Tus repetidas te llevan más lejos</h3><p>${exchange.copies} copias para canjear · ${exchange.miles} millas disponibles en esas copias.</p></div><button type="button" class="pp-textbutton" data-action="exchange-menu" ${exchange.copies?'':'disabled'}>Canjear repetidas ${icon('arrow-up-right')}</button></div><div class="pp-miles-use"><p>Consigue una carta Rara que te falte por ${CRAFT_COST} millas.</p><button type="button" class="pp-textbutton" data-action="craft-menu">Usar mis millas ${icon('arrow-up-right')}</button></div>
+ <div class="pp-craft-banner"><span>${icon('plane')}</span><div><h3>Tus repetidas te llevan más lejos</h3><p>${exchange.copies} copias para canjear · ${exchange.coins} monedas por tus repetidas.</p></div><button type="button" class="pp-textbutton" data-action="exchange-menu" ${exchange.copies?'':'disabled'}>Canjear repetidas ${icon('arrow-up-right')}</button></div><div class="pp-miles-use"><p>Consigue una carta Rara que te falte por ${CRAFT_COST} millas.</p><button type="button" class="pp-textbutton" data-action="craft-menu">Usar mis millas ${icon('arrow-up-right')}</button></div>
  <p class="pp-hint">Cada lugar tiene una rareza fija y dos acabados: normal y holográfico.</p><div id="pp-drop-preview" data-location="collection"></div>`;
 }
 function opening(){
@@ -248,7 +248,7 @@ function oddsDialog(packId){
  openModal('Probabilidades · '+p.name,packOdds(p));
 }
 function raritiesDialog(){
- openModal('Rarezas de la colección',`<p class="pp-subtitle">Cada uno de los ${PLACES.length} lugares tiene una rareza fija y dos acabados. Hay ${EDITION_COUNT} ediciones para coleccionar.</p><div class="pp-rarity-guide">${RARITIES.map(r=>`<div>${rarityBadge(r)}<span>Canje por copia: ${r.miles} millas</span></div>`).join('')}</div><div class="pp-info-box"><strong>El brillo es una edición adicional</strong><p>Una holográfica tiene reflejos iridiscentes y aporta el doble de millas al canjear una copia repetida. El lugar y la ilustración se mantienen.</p></div><p class="pp-hint">Ilustraciones generadas con IA para este prototipo.</p>${button('Ver probabilidades del sobre clásico','odds','pp-button-full','data-pack-id="wander"')}`);
+ openModal('Rarezas de la colección',`<p class="pp-subtitle">Cada uno de los ${PLACES.length} lugares tiene una rareza fija y dos acabados. Hay ${EDITION_COUNT} ediciones para coleccionar.</p><div class="pp-rarity-guide">${RARITIES.map(r=>`<div>${rarityBadge(r)}<span>Canje por copia: ${r.exchangeCoins} monedas</span></div>`).join('')}</div><div class="pp-info-box"><strong>El brillo es una edición adicional</strong><p>Una holográfica tiene reflejos iridiscentes y aporta el doble de monedas al canjear una copia repetida. El lugar y la ilustración se mantienen.</p></div><p class="pp-hint">Ilustraciones generadas con IA para este prototipo.</p>${button('Ver probabilidades del sobre clásico','odds','pp-button-full','data-pack-id="wander"')}`);
 }
 function cardDialog(key,edition=null,trigger){
  const c=parseCard(key);if(!c)return;
@@ -319,7 +319,7 @@ root.addEventListener('click',e=>{
    case 'craft-menu':craftDialog();break;
    case 'daily-calendar':dailyDialog();break;
    case 'exchange-menu':exchangeDialog();break;
-   case 'exchange-confirm':{const result=exchangeDuplicates(state);state=result.state;persist();modal.close();render();announce(`Has recibido ${result.preview.miles} millas. Conservas una copia de cada edición.`);break;}
+   case 'exchange-confirm':{const result=exchangeDuplicates(state);state=result.state;persist();modal.close();render();announce(`Has recibido ${result.preview.coins} monedas. Conservas una copia de cada edición.`);break;}
    case 'drop-account-register':
    case 'drop-account-login':
    case 'drop-account-logout':

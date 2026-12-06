@@ -1,4 +1,4 @@
-import {RARITIES,HOLO_CHANCE,PLACES,FINISHES,PACKS,QUESTIONS,purchasedPack} from './data.js?v=46';
+import {RARITIES,HOLO_CHANCE,PLACES,FINISHES,PACKS,QUESTIONS,purchasedPack} from './data.js?v=51';
 export const STORAGE_KEY='pasaporte:collection:v2';
 export const CRAFT_COST=80;
 export const TRIVIA_MAX_LIVES=15;
@@ -202,10 +202,10 @@ export function duplicateExchangePreview(state){
  const items=[];
  for(const [key,count] of Object.entries(state.owned)){
   const c=parseCard(key);if(!c||count<=1)continue;
-  const copies=count-1,miles=copies*c.rarity.miles*(c.finish==='holo'?2:1);
-  items.push({key,copies,miles});
+  const copies=count-1,coins=copies*c.rarity.exchangeCoins*(c.finish==='holo'?2:1);
+  items.push({key,copies,coins});
  }
- return {items,copies:items.reduce((sum,i)=>sum+i.copies,0),miles:items.reduce((sum,i)=>sum+i.miles,0)};
+ return {items,copies:items.reduce((sum,i)=>sum+i.copies,0),coins:items.reduce((sum,i)=>sum+i.coins,0)};
 }
 export function exchangeDuplicates(state){
  if(state.pendingPack)throw new Error('Termina de abrir tu sobre.');
@@ -213,5 +213,7 @@ export function exchangeDuplicates(state){
  if(!preview.copies)throw new Error('Todavía no tienes copias repetidas para canjear.');
  const next=structuredClone(state);
  for(const item of preview.items)next.owned[item.key]=1;
- next.miles+=preview.miles;return {state:next,preview};
+ next.coins+=preview.coins;
+ if(state.coins!==Infinity&&!Number.isSafeInteger(next.coins))throw new Error('El saldo supera el máximo permitido.');
+ return {state:next,preview};
 }

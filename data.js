@@ -2,13 +2,13 @@ import {EXPANSION_PLACES} from './expansion.js?v=1';
 import {PILOT_PLACES,PILOT_QUESTIONS} from './pilot.js?v=6';
 
 export const RARITIES = [
-  {id:'common',name:'Común',rank:0,color:'#58736c',miles:5,symbol:'●'},
-  {id:'notable',name:'Singular',rank:1,color:'#33836e',miles:9,symbol:'▲'},
-  {id:'rare',name:'Rara',rank:2,color:'#397fc0',miles:15,symbol:'◆'},
-  {id:'exceptional',name:'Excepcional',rank:3,color:'#b95c69',miles:30,symbol:'✸'},
-  {id:'epic',name:'Épica',rank:4,color:'#9561bd',miles:50,symbol:'✦'},
-  {id:'legendary',name:'Legendaria',rank:5,color:'#b88329',miles:150,symbol:'✧'},
-  {id:'summit',name:'Cumbre',rank:6,color:'#4b8091',miles:300,symbol:'✷'}
+  {id:'common',name:'Común',rank:0,color:'#58736c',exchangeCoins:5,symbol:'●'},
+  {id:'notable',name:'Singular',rank:1,color:'#33836e',exchangeCoins:9,symbol:'▲'},
+  {id:'rare',name:'Rara',rank:2,color:'#397fc0',exchangeCoins:15,symbol:'◆'},
+  {id:'exceptional',name:'Excepcional',rank:3,color:'#b95c69',exchangeCoins:30,symbol:'✸'},
+  {id:'epic',name:'Épica',rank:4,color:'#9561bd',exchangeCoins:50,symbol:'✦'},
+  {id:'legendary',name:'Legendaria',rank:5,color:'#b88329',exchangeCoins:150,symbol:'✧'},
+  {id:'summit',name:'Cumbre',rank:6,color:'#4b8091',exchangeCoins:300,symbol:'✷'}
 ];
 export const BASE_ODDS=[6200,1600,1100,550,340,170,40];
 export const RARE_SLOT_ODDS=[0,0,7700,1300,650,300,50];

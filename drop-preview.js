@@ -1,6 +1,6 @@
-import {triviaMultiplier,comparisonMultiplier} from './game.js?v=46';
-import {gamesHub,gameLaunch,gameScore,gameResult,quizAutoAdvanceEnabled,scheduleQuizAdvance} from './ui.js?v=46';
-import {renderAccountCollection,renderAccountDaily,renderAccountPacks} from './account-packs.js?v=50';
+import {triviaMultiplier,comparisonMultiplier} from './game.js?v=51';
+import {gamesHub,gameLaunch,gameScore,gameResult,quizAutoAdvanceEnabled,scheduleQuizAdvance} from './ui.js?v=51';
+import {renderAccountCollection,renderAccountDaily,renderAccountPacks} from './account-packs.js?v=51';
 
 const endpoint='./api/limited-drop';
 const operationKey='pasaporte:drop-operation';
@@ -460,7 +460,7 @@ export function createDropPanel({escape,renderCard,renderFallbackName,findPlace,
      try{if(localStorage.getItem(storageKey)===operation)localStorage.removeItem(storageKey);}catch{}
     }
     const messages={finish:'Cartas guardadas en la colección de la cuenta.',
-     exchange:'Has recibido '+result.milesDelta+' millas.',
+     exchange:result.coinsDelta?'Has recibido '+result.coinsDelta+' monedas.':'Canje confirmado.',
      craft:'La carta se ha añadido a tu colección.'};
     packMessage=result.error||messages[action]||'';
    }else packMessage=result.error||'No se pudo confirmar la apertura.';
