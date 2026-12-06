@@ -1,4 +1,4 @@
-import {RARITIES,HOLO_CHANCE,PACKS} from './data.js?v=35';
+import {RARITIES,HOLO_CHANCE,PACKS} from './data.js?v=46';
 
 const percent=new Intl.NumberFormat('es-ES',{style:'percent',maximumFractionDigits:2});
 export const pct=points=>percent.format(points/10000);

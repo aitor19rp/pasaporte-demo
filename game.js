@@ -1,4 +1,4 @@
-import {RARITIES,HOLO_CHANCE,PLACES,FINISHES,PACKS,QUESTIONS,purchasedPack} from './data.js?v=35';
+import {RARITIES,HOLO_CHANCE,PLACES,FINISHES,PACKS,QUESTIONS,purchasedPack} from './data.js?v=46';
 export const STORAGE_KEY='pasaporte:collection:v2';
 export const CRAFT_COST=80;
 export const TRIVIA_MAX_LIVES=15;

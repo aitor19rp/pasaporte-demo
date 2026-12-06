@@ -1,3 +1,4 @@
+import {EXPANSION_PLACES} from './expansion.js?v=1';
 import {PILOT_PLACES,PILOT_QUESTIONS} from './pilot.js?v=6';
 
 export const RARITIES = [
@@ -20,6 +21,7 @@ export const PLACES=[
   {id:'kyoto',rarity:'epic',name:'Fushimi Inari',city:'Kioto',country:'Japón',continent:'Asia',year:'711',number:'003',art:'assets/art-kyoto.jpg',photo:'assets/photo-kyoto.jpg',fact:'Miles de puertas torii donadas por particulares y empresas recorren los senderos de este santuario en la montaña Inari.'},
   {id:'machu',rarity:'common',name:'Machu Picchu',city:'Cusco',country:'Perú',continent:'América',year:'Siglo XV',number:'004',art:'assets/art-machu.jpg',photo:'assets/photo-machu.jpg',fact:'Esta ciudadela inca se construyó en el siglo XV a unos 2.430 metros de altitud, entre las montañas de los Andes peruanos.'},
   ...PILOT_PLACES.map((place,index)=>({...place,number:String(index+5).padStart(3,'0'),art:`assets/art-${place.id}.jpg`})),
+  ...EXPANSION_PLACES,
 ];
 export const FINISHES=['normal','holo'];
 export const EDITION_COUNT=PLACES.length*FINISHES.length;
