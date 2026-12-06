@@ -7,27 +7,31 @@ import {createDropPanel} from './drop-preview.js?v=37';
 const root=document.getElementById('pasaporte-preview');
 const main=document.getElementById('pp-main');
 const modal=document.getElementById('pp-modal');
+const accountEnabled=root.hasAttribute('data-drop-preview');
+const practice=!accountEnabled&&new URLSearchParams(location.search).get('pruebas')==='1';
+const storageKey=practice?STORAGE_KEY+':pruebas':STORAGE_KEY;
 let raw=null;
 try{
- const current=localStorage.getItem(STORAGE_KEY);
+ const current=localStorage.getItem(storageKey);
  if(current)raw=JSON.parse(current);
- else{
+ else if(!practice){
   const legacyKey='codex:visualization-widget-state-v2:'+JSON.stringify([location.pathname,location.search]);
   const legacy=JSON.parse(localStorage.getItem(legacyKey)||'null');raw=legacy?.modelContent||null;
  }
 }catch{}
 let state=raw?restoreState(raw):initialState();
-let route=['explorar','juegos','coleccion','sobres'].includes(raw?.route)?raw.route:'explorar';
+if(practice)state.coins=Infinity;
+let route=['explorar','juegos','coleccion','sobres'].includes(raw?.route)?raw.route:practice?'sobres':'explorar';
 let packChoice=null;
 let rarityFilter='all',onlyHolo=false,round=null,packLanding=false,focusReturn=null;
 const icon=name=>`<i data-lucide="${name}" aria-hidden="true"></i>`;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let accountLayout='';
-const dropPanel=createDropPanel({onUpdate:updateAccountUi,enabled:root.hasAttribute('data-drop-preview'),escape:esc,renderCard:(key,small=true,edition=null)=>travelCard(key,{small,edition}),renderFallbackName:key=>parseCard(key).place.name,findPlace:id=>PLACES.find(place=>place.id===id),renderIcons:icons,renderPack:(id,cardCount)=>packArt(purchasedPack(id),{cardCount})});
+const dropPanel=createDropPanel({onUpdate:updateAccountUi,enabled:accountEnabled,escape:esc,renderCard:(key,small=true,edition=null)=>travelCard(key,{small,edition}),renderFallbackName:key=>parseCard(key).place.name,findPlace:id=>PLACES.find(place=>place.id===id),renderIcons:icons,renderPack:(id,cardCount)=>packArt(purchasedPack(id),{cardCount})});
 const button=(text,action,cls='',data='')=>`<button type="button" class="pp-button ${cls}" data-action="${action}" ${data}>${text}</button>`;
 const knownKeys=()=>Object.keys(state.owned).filter(k=>parseCard(k));
 const placesFound=()=>new Set(knownKeys().map(k=>parseCard(k).place.id)).size;
-function persist(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify({...state,route}));}catch{announce('El navegador no permite guardar el progreso. Puedes seguir jugando en esta sesión.');}}
+function persist(){try{localStorage.setItem(storageKey,JSON.stringify({...state,coins:practice?0:state.coins,route}));}catch{announce('El navegador no permite guardar el progreso. Puedes seguir jugando en esta sesión.');}}
 function announce(message){document.getElementById('pp-announcer').textContent=message;}
 function icons(){if(globalThis.lucide)globalThis.lucide.createIcons({attrs:{width:18,height:18}});}
 function error(message){announce(message);const old=main.querySelector('.pp-error');if(old)old.remove();const p=document.createElement('p');p.className='pp-error';p.setAttribute('role','alert');p.textContent=message;main.prepend(p);}
@@ -164,7 +168,7 @@ function renderBalances(){
  const account=dropPanel.account();
  const coinBalance=account?.coins??state.coins,mileBalance=account?.state.miles??state.miles;
  const coins=document.getElementById('pp-coins'),miles=document.getElementById('pp-miles');
- coins.textContent=formatBalance(coinBalance);coins.parentElement.setAttribute('aria-label',`${exactBalance(coinBalance)} monedas`);
+ coins.textContent=practice?'∞':formatBalance(coinBalance);coins.parentElement.setAttribute('aria-label',practice?'Monedas ilimitadas de prueba':`${exactBalance(coinBalance)} monedas`);
  miles.textContent=formatBalance(mileBalance);miles.parentElement.setAttribute('aria-label',`${exactBalance(mileBalance)} millas`);
 }
 
